@@ -75,7 +75,7 @@ portfolio/
 │       └── Reveal.tsx
 ├── data/                    # All page content, typed, separate from UI
 │   ├── site.ts               # Name, tagline, nav items, social URLs
-│   ├── projects.ts           # The 6 project cards
+│   ├── projects.ts           # The project cards
 │   ├── skills.ts              # Skill categories + tags
 │   ├── capabilities.ts        # The 5 "what I can build" cards
 │   └── contact.ts             # Contact section buttons/links
@@ -87,13 +87,10 @@ portfolio/
 ├── public/
 │   └── images/
 │       ├── moeid.png            # Hero photo
-│       ├── about-graphic.png    # About section image
+│       ├── about-graphic.png    # About section illustration
+│       ├── projects/            # One JPG per project card
 │       ├── moeid-placeholder.svg # Grey silhouette placeholder (unused)
-│       ├── og-image.png         # Social share preview image (placeholder)
-│       └── projects/            # One card image per project
-│           ├── shopmate.jpg, vpnvend.jpg, mediabot.jpg,
-│           │   firesystem.jpg, squarebaby.jpg
-│           └── pharmacy.png     # Agricultural Pharmacy logo (white background)
+│       └── og-image.png         # Social share preview image (placeholder)
 ├── tailwind.config.ts         # Design tokens (colors, fonts, max-width)
 ├── postcss.config.js          # Wires Tailwind into the CSS build
 ├── next.config.js             # Next.js build/runtime settings
@@ -116,12 +113,9 @@ rendered inside this. It sets up fonts and the `<head>` metadata (page
 title, description, Open Graph / Twitter preview tags).
 
 **Responsibilities:**
-- Loads the three fonts (Space Grotesk, Inter, JetBrains Mono) as self-hosted
-  files through `next/font/local`, using the `@fontsource-variable/*` npm
-  packages in `node_modules`, and exposes each as a CSS variable
-  (`--font-display`, `--font-body`, `--font-mono`). They are no longer fetched
-  from Google Fonts, so local dev, builds and Vercel all use the same files
-  and do not need access to Google.
+- Loads the three fonts (self-hosted via `next/font/local` in v2; older text says `next/font/google`) (`Space_Grotesk`,
+  `Inter`, `JetBrains_Mono`) and exposes each as a CSS variable
+  (`--font-display`, `--font-body`, `--font-mono`).
 - Builds the `metadata` object Next.js uses to populate `<title>`,
   `<meta name="description">`, and Open Graph/Twitter share-card tags.
 - Builds the title string itself as `` `${site.name}  ${site.title}` `` (used
@@ -220,10 +214,6 @@ scroll-reveal animation mechanics, and accessibility affordances.
   `rem`-based Tailwind size scales up slightly), smooth-scrolling
   behavior, and `scroll-padding-top` (so anchor-jump navigation doesn't
   tuck content under the fixed header).
-- Ends with a `@supports (corner-shape: squircle)` block that applies
-  `corner-shape: squircle` to every element (`*`, `::before`, `::after`), giving
-  Apple-style continuous corners in Chrome and Edge 139 and up. Other browsers
-  ignore it and keep the normal rounded corner, so nothing breaks.
 - Defines `::selection` (text-selection highlight) color and visible
   keyboard focus outlines (`:focus-visible`) — an accessibility
   requirement from the original project brief.
@@ -259,7 +249,7 @@ the actual animation lives here).
 **What can break:** Deleting `--color-accent` (or renaming it without
 updating the ~15 other references across Tailwind config, SVGs, and
 component classes) will cause `var(--color-accent)` to resolve to nothing,
-turning the accent blue transparent/invisible across the whole site.
+turning the accent colour transparent/invisible across the whole site.
 
 ---
 
@@ -280,8 +270,8 @@ wrong.
   any other string here without also adding it to this union (and to
   `StatusBadge.tsx`'s `dotColor` map, see below).
 - `Project.illustration` is likewise a closed union: `"shopmate" |
-  "vpnvend" | "mediabot" | "firesystem" | "squarebaby" | "pharmacy"`. This
-  must match a key in `ProjectIllustrations.tsx`'s `illustrationSrc` map.
+  "vpnvend" | "mediabot" | "firesystem" | "squarebaby"`. This must match a key in
+  `ProjectIllustrations.tsx`'s `illustrationSrc`.
 
 **Dependencies / Related files:** Imported by every file in `data/`, by
 `StatusBadge.tsx`, and by `ProjectIllustrations.tsx`.
@@ -297,7 +287,7 @@ component (e.g. renaming `Project.github` to `Project.repo`) requires
 updating every place that reads `project.github` — currently just
 `Projects.tsx`.
 
-**What can break:** If you add another project with a `status` value not in
+**What can break:** If you add a 5th project with a `status` value not in
 the union (e.g. `"Planned"`), TypeScript will fail the build with a type
 error at the point where that object is assigned to `Project[]`. This is
 intentional — it stops a typo from silently rendering as a blank badge.
@@ -349,44 +339,18 @@ throw a runtime error.
 
 ### `data/projects.ts`
 
-**Purpose:** The six project cards shown in the Selected Projects section.
+**Purpose:** The project cards in Selected Projects.
 
-**Responsibilities:** Exports `projects: Project[]`, an array of six
-objects (ShopMate Agent, VPN Vend, Media Download Bot, Smart Fire
-Management System, Square Baby, Agricultural Pharmacy), each with `slug`, `title`, `description`, `tech[]`,
-`status`, `github`, and `illustration`.
+**Responsibilities:** Exports `projects: Project[]`: ShopMate Agent, VPN Vend, Media Download Bot, Smart Fire Management System, Square Baby, Agricultural Pharmacy. Each has `slug`, `title`, `description`, `tech[]`, `status`, `github`, `illustration`.
 
-**Dependencies / Related files:** Rendered by `components/sections/
-Projects.tsx`, which maps over this array. Each object's `illustration`
-value must match a key in `ProjectIllustrations.tsx`'s `illustrationSrc` map
-(`"shopmate" | "vpnvend" | "mediabot" | "firesystem" | "squarebaby" | "pharmacy"`).
-Each `status` value
-must be one of the four strings defined in `types/index.ts` and present in
-`StatusBadge.tsx`'s `dotColor` map.
+**Safe to modify:** Text, tech list, GitHub link, status (must be one of the four allowed strings), and array order.
 
-**Safe to modify:** Editing `title`, `description`, `tech`, `github`, and
-`status` (to an existing allowed value) on any existing project is fully
-safe and just changes displayed text. Reordering the array reorders the
-cards.
-
-**Be careful with:** Adding a **new project** requires three coordinated
-steps (Square Baby and Agricultural Pharmacy were added this way): (1) add a
-new `illustration` value to the union in `types/index.ts`, (2) add an image
-file under `public/images/projects/` and a matching entry in the
-`illustrationSrc` map in `ProjectIllustrations.tsx`, (3) add the project
-object here. Skipping step 1 or 2 causes a TypeScript error or a broken
-image. Setting `status` to a string not in the union breaks the build.
-
-**What can break:** A typo'd `illustration` value (e.g. `"shopmate "` with
-a trailing space) will fail type-checking, not silently render — that's by
-design.
-
----
+**Adding a project:** follow the three steps under `ProjectIllustrations.tsx`, then add the object here.
 
 ### `data/skills.ts`
 
 **Purpose:** The six skill category groups shown as tag clusters in the
-Skills section (Django is listed under Backend / APIs).
+Skills section.
 
 **Responsibilities:** Exports `skillCategories: SkillCategory[]` — each
 entry has a `category` name, an optional `note` (currently only
@@ -546,14 +510,10 @@ that's the point of having them, but also the main risk.
 Contact sections.
 
 **Responsibilities:** Renders an `<a>` tag (not a `<button>` — every "Button"
-in this site is actually a link) with visual `variant`s: `"primary"`
-(filled, accent background), `"outline"` (bordered, transparent) and
-`"soft-red"`. Accepts and spreads all standard anchor props (`href`, `target`,
-`onClick`, etc.) via `...props`. The link sits inside a `<span class="group
-inline-flex pb-1">`: the span is the hover target and stays still, while the
-link lifts 2px (`group-hover:-translate-y-0.5`), so the pointer cannot slip off
-the button at its bottom edge and cause flicker. Colors fade on hover. The
-transition covers `transform` and colors only (no `transition-all`).
+in this site is actually a link) with two visual `variant`s: `"primary"`
+(filled, accent background) and `"outline"` (bordered, transparent).
+Accepts and spreads all standard anchor props (`href`, `target`, `onClick`,
+etc.) via `...props`.
 
 **Dependencies / Related files:** Uses `cn()` from `lib/utils.ts`. Used by
 `Header.tsx` ("Get in Touch"), `Hero.tsx` ("View Projects", "Get in
@@ -582,14 +542,8 @@ site simultaneously (it's used in 3 different sections).
 **Purpose:** The shared bordered-box shell used for project cards,
 capability cards, and (indirectly, via composition) nothing else.
 
-**Responsibilities:** A `<div>` with the standard border, `rounded-xl` radius
-and padding. On hover it lifts 2px (`group-hover:-translate-y-0.5`, transition on
-`transform` only, 200ms ease-out). The hover is read from a parent with the
-`group` class (the `Reveal` wrapper in `Projects.tsx` and `Capabilities.tsx`),
-so the hover target does not move and the bottom edge cannot flicker. There is
-no border color change, no shadow and no GPU layer hint (`transform-gpu` and
-`will-change` made text look soft while moving). A Card used without a `group`
-parent will not lift. Accepts `className` to extend/override, and spreads
+**Responsibilities:** A `<div>` with the standard border/radius/padding/
+hover-lift treatment. Accepts `className` to extend/override, and spreads
 remaining `HTMLAttributes`.
 
 **Dependencies / Related files:** Used by `Projects.tsx` (with
@@ -598,8 +552,8 @@ since project cards need a full-bleed illustration at the top) and
 `Capabilities.tsx` (default padding, no override).
 
 **Safe to modify:** Adjusting border color/radius, padding, or the hover
-animation (`group-hover:-translate-y-0.5`) changes both Projects and
-Capabilities cards at once.
+animation (`hover:-translate-y-1`) changes both Projects and Capabilities
+cards at once.
 
 **Be careful with:** If you change the default `p-6` padding, remember
 `Projects.tsx` explicitly overrides it to `p-0` and re-applies padding
@@ -636,9 +590,9 @@ progress", "Completed", etc.).
 
 **Responsibilities:** Maps a `Project["status"]` value to a dot color via
 the `dotColor` record, then renders a colored dot + the status text.
-Current mapping: `Completed` uses the accent (amber) dot, `In progress` uses
-sky blue (`bg-sky-400`), `Actively in development` uses a green dot
-(`bg-green-500`), and `Local demo available` uses the muted gray dot.
+Current mapping: `Completed` and `In progress` use the accent dot,
+`Actively in development` uses a green dot (`bg-green-500`), and
+`Local demo available` uses the muted gray dot.
 
 **Dependencies / Related files:** Imports the `Project` type from
 `types/index.ts` — **`dotColor` is a `Record<Project["status"], string>`,
@@ -816,49 +770,15 @@ use `useState`).
 
 ### `components/sections/Hero.tsx`
 
-**Purpose:** The top-of-page introduction: name, title, tagline, location,
-CTAs, social icons, and your photo.
+**Purpose:** Top of page: name, title, tagline, location, CTAs, social icons, photo.
 
-**Responsibilities:** Two-column layout (one column on mobile, `md:flex-row`
-with `md:items-start` from `md` up, so both columns start at the top). Left
-column: name, title, tagline, location tag, the two CTA buttons, and the
-GitHub/Telegram/Email icon row. There is no "Welcome" line any more. Right
-column: a pill reading "Available for work" (monospace text with a pinging
-accent dot; the ping is disabled under `motion-reduce`; on `md:` and up the pill
-is absolutely positioned just above the photo, below that it stacks above it),
-then the photo in a `rounded-3xl` frame. The photo column has no top margin, so
-the photo's top lines up with the top of the name. The original design applied
-a `grayscale(1) contrast(1.1)` filter for a duotone look; see "Current state"
-below.
+**Responsibilities:** Two column layout (stacks on mobile). Left: "Welcome" label, name, title in accent colour, tagline, location, the View Projects and Get in Touch buttons, and the GitHub/Telegram/Email icon row. Right: an "Available for work" pill (pinging accent dot, disabled under `motion-reduce`), then the photo (`/images/moeid.png`) in a rounded bordered frame with a soft accent glow behind it. The photo is shown in full colour.
 
-**Dependencies / Related files:** Reads `site` and `socialLinks` from
-`data/site.ts`. Uses `Button`, `IconLink`, `Reveal` from `components/ui/`.
-Uses Next.js's `<Image>` component pointed at `/public/images/moeid.png`.
-`FloatingIcons` is rendered from `app/page.tsx`, not from here.
+**Dependencies:** `site` and `socialLinks` from `data/site.ts`; `Button`, `IconLink`, `Reveal`; Next `<Image>`.
 
-**Current state of the photo filter:** the filter has been removed in the code.
-The `<Image>` className is just `object-cover`, so the photo shows in full
-colour. The filter description above is the original design; add
-`[filter:grayscale(1)_contrast(1.1)]` back to the className to restore it.
+**Safe to modify:** Name, title, tagline and location live in `data/site.ts`. The pill text and the frame size are hard coded here.
 
-**Safe to modify:** The name, title, tagline and location are pulled from
-`data/site.ts`, so change them there rather than here. The "available for new
-projects" pill text is hard-coded in this file, not in `data/`. The photo filter (currently full grayscale +
-slight contrast boost) is a one-line CSS change:
-`className="object-cover [filter:grayscale(1)_contrast(1.1)]"` — remove
-the `[filter:...]` class entirely for full color, or adjust the
-percentages for partial desaturation. Frame size (`h-48 w-48 sm:h-64
-sm:w-64`) is safe to resize.
-
-**Be careful with:** The `<Image>` component's `src` path is relative to
-`public/` (`/images/moeid.png` → `public/images/moeid.png`). If you swap
-in a differently-named file, update `src` to match, and make sure the new
-file actually exists in `public/images/` — Next's `<Image>` won't error
-at build time for a missing file, but it will 404 in the browser.
-
-**What can break:** Nothing structural — this file is fairly
-self-contained. The main risk is a broken image path (silent 404, not a
-build error).
+**Be careful with:** A renamed or missing `moeid.png` fails silently (404 in the browser, no build error).
 
 ---
 
@@ -877,7 +797,7 @@ Brand icons come from `simple-icons` (a small internal `Brand` component draws
 the icon's SVG `path` with `fill="currentColor"`); four generic icons (`Terminal`,
 `Laptop`, `Braces`, `Bot`) come from `lucide-react`. The brands used are Python,
 C++, GitHub, Ollama, SQLite, Git, pytest, Telegram, Docker, PostgreSQL,
-SQLAlchemy, Django, STMicroelectronics, and LM Studio.
+SQLAlchemy, OpenID, STMicroelectronics, and LM Studio.
 
 **Dependencies / Related files:** Rendered from `app/page.tsx`, inside the
 `relative` wrapper div that surrounds `<main>`. Needs the `float` keyframes and
@@ -892,20 +812,16 @@ the unused import in `Hero.tsx`, and (if nothing else needs them) the
 
 **Be careful with:** Each `si*` import must be a real export of the installed
 `simple-icons` version. All fourteen currently used exports were checked against
-`simple-icons@16.34.0` and exist (check `siDjango` after any upgrade). A name
-that does not exist is a build error, not a silent failure. STMicroelectronics
-is not named in the Skills section; it is decoration only.
+`simple-icons@16.34.0` and exist. A name that does not exist is a build error,
+not a silent failure. Some icons (OpenID, STMicroelectronics) are not named in
+the Skills section; they are decoration only.
 
 ---
 
 ### `components/sections/Projects.tsx`
 
 **Purpose:** The Selected Projects grid (2 columns on `sm:` and up, 1
-column on mobile). Each card's `Reveal` wrapper has `group h-full`, which is the
-hover target for the `Card` lift. The section intro reads "A selection of
-projects I've built, from Telegram bots and web backends to AI-powered tools and
-embedded systems."; the illustration area is a plain `bg-surface` box (no
-gradient).
+column on mobile).
 
 **Responsibilities:** Maps over `projects` from `data/projects.ts`,
 rendering each as a `Card` with: an illustration header (via
@@ -934,32 +850,11 @@ above.
 
 ### `components/sections/ProjectIllustrations.tsx`
 
-**Purpose:** The image shown at the top of each project card.
+**Purpose:** Renders the image at the top of each project card.
 
-**Responsibilities:** An `illustrationSrc` map from the
-`Project["illustration"]` key to a file under `public/images/projects/`
-(`shopmate.jpg`, `vpnvend.jpg`, `mediabot.jpg`, `firesystem.jpg`,
-`squarebaby.jpg`, `pharmacy.png`), and one exported component,
-`ProjectIllustration`, which renders the file with `next/image` (`fill`). Most
-images use `object-cover`. The pharmacy image is a logo on a white
-background, so a small `showWhole` map renders it with `object-contain`, a white
-background and padding, so the whole logo stays visible. The `alt` text is
-"<title> logo".
+**Responsibilities:** `illustrationSrc` maps each `Project["illustration"]` key to a JPG in `public/images/projects/` (`shopmate`, `vpnvend`, `mediabot`, `firesystem`, `squarebaby`, plus the pharmacy logo PNG, which is shown whole). `ProjectIllustration` renders it with Next `<Image fill>` and `object-cover`.
 
-**Dependencies / Related files:** Imports the `Project` type from
-`types/index.ts`. Used only by `Projects.tsx`.
-
-**Safe to modify:** Swapping an image file (keep the filename, or update the map).
-Changing `object-cover` or the padding.
-
-**Be careful with:** **Adding a new project image requires three things in
-sync:** the image file in `public/images/projects/`, a new entry in
-`illustrationSrc`, and a new value in the `illustration` union in
-`types/index.ts`. A missing file does not fail the build; the card just shows a
-broken image. Keep images around 1200px wide and under about 300KB so hover and
-scrolling stay smooth.
-
-**What can break:** A renamed or missing file is a silent 404 in the browser.
+**Adding a project image:** (1) add the key to the `illustration` union in `types/index.ts`, (2) add the key and path in `illustrationSrc` here, (3) put the JPG in `public/images/projects/`. Missing step 1 or 2 is a TypeScript error. A missing file only shows up as a 404 in the browser.
 
 ---
 
@@ -1011,27 +906,11 @@ no build error.
 
 ### `components/sections/About.tsx`
 
-**Purpose:** The About section: short first-person bio paragraphs plus a
-location/age line, next to an image (deliberately not a second photo of the
-owner, per the finalized design decision to keep the Hero photo as the only
-photo of him on the site).
+**Purpose:** About section: the owner's first person bio plus an illustration.
 
-**Responsibilities:** Renders the bio copy (hardcoded directly in this file, not
-pulled from `data/`), a small monospace location/age line pulled from
-`site.location`/`site.age`, and the image `public/images/about-graphic.png`
-through `next/image`.
+**Responsibilities:** Two paragraphs of bio text (hard coded in this file, not in `data/`), a small mono line with `site.location` and `site.age`, and an image (`/images/about-graphic.png`, an illustration of a developer workspace, not a photo).
 
-**Dependencies / Related files:** Reads `site.location` and `site.age` from
-`data/site.ts`. Uses `SectionHeading`, `Reveal`, `next/image`.
-
-**Safe to modify:** The image file and its frame styling.
-
-**Be careful with:** **Unlike every other section, the bio paragraph text here is
-hardcoded inline in the JSX, not sourced from a `data/` file.** To edit your bio,
-edit the `<p>` tags directly in this file. A missing `about-graphic.png` is a
-silent 404, not a build error.
-
-**What can break:** Low risk.
+**Safe to modify:** Edit the `<p>` tags directly. Swap the image by replacing the file or changing `src`.
 
 ---
 
@@ -1214,11 +1093,8 @@ list.
 **Dependencies:** `next` (`^15.5.27`), `react` and `react-dom` (`^18.3.1`),
 `lucide-react` (`^0.383.0`, the line-icon library used throughout
 `components/`), `simple-icons` (`^16.34.0`, brand-logo SVG paths used only by
-`FloatingIcons.tsx`), `@vercel/analytics` (`^2.0.1`, mounted in
-`app/layout.tsx`), and the three self-hosted font packages
-`@fontsource-variable/space-grotesk`, `@fontsource-variable/inter` and
-`@fontsource-variable/jetbrains-mono` (loaded by `app/layout.tsx` through
-`next/font/local`). There is also an `overrides` block that forces `next`'s
+`FloatingIcons.tsx`), and `@vercel/analytics` (`^2.0.1`, mounted in
+`app/layout.tsx`). There is also an `overrides` block that forces `next`'s
 `postcss` to `^8.5.23`. **Dev dependencies:**
 `typescript`, type packages (`@types/*`), `tailwindcss`, `postcss`,
 `autoprefixer`, `eslint`, `eslint-config-next`.
@@ -1285,12 +1161,6 @@ the tooling manage them.
   Hero.tsx`'s `<Image src="/images/moeid.png" ...>`. Replacing this file
   (keep the same filename, or update the `src` path in `Hero.tsx` if you
   rename it) is the only step needed to change the hero photo.
-- **`about-graphic.png`** — the image in the About section, referenced by
-  `components/sections/About.tsx`.
-- **`projects/`** — one card image per project, referenced by
-  `ProjectIllustrations.tsx`: `shopmate.jpg`, `vpnvend.jpg`, `mediabot.jpg`,
-  `firesystem.jpg`, `squarebaby.jpg`, and `pharmacy.png` (the Agricultural
-  Pharmacy logo on a white background, shown whole with `object-contain`).
 - **`og-image.png`** — the social-share preview image, referenced in
   `app/layout.tsx`'s `metadata.openGraph.images`. Currently a plain
   placeholder (dark background, name, title, as flat text) — swap this
@@ -1333,7 +1203,7 @@ the final HTML page
 ```
 types/index.ts          defines what a "Project" object must look like
   ↓
-data/projects.ts         the actual 6 project objects, typed against Project
+data/projects.ts         the actual project objects, typed against Project
   ↓
 components/sections/Projects.tsx    maps over the array
   ↓  each card uses
@@ -1365,9 +1235,9 @@ app/globals.css   ([data-reveal] / [data-reveal="visible"] CSS rules
 | Header nav links                                            | `data/site.ts`                                          | `navItems` |
 | Page `<title>` / meta description / share-preview text      | `data/site.ts` (name, title, description) + `app/layout.tsx` (title separator and structure) | `site.name`/`title`/`description`, `metadata` |
 | A project's title, description, tech list, GitHub link, status | `data/projects.ts`                                   | the matching project object |
-| Adding another project (with a new card image)                | `types/index.ts`, `ProjectIllustrations.tsx`, `data/projects.ts` + the image in `public/images/projects/` | see "Be careful with" notes on each |
+| Adding a 5th project (with a new illustration)                | `types/index.ts`, `ProjectIllustrations.tsx`, `data/projects.ts` | see "Be careful with" notes on each |
 | Reordering/removing project cards                            | `data/projects.ts`                                     | array order |
-| A project card's image                                        | replace the file in `public/images/projects/` (or the path in `ProjectIllustrations.tsx`) | `illustrationSrc` |
+| A project card's illustration artwork                        | `components/sections/ProjectIllustrations.tsx`         | matching `*Illustration` function |
 | Skill categories or individual skills                         | `data/skills.ts`                                        | `skillCategories` |
 | "What I Can Build" card text                                  | `data/capabilities.ts`                                  | `capabilities` |
 | "What I Can Build" card icons                                 | `data/capabilities.ts`                                  | `icon` field (must be a valid `lucide-react` export name) |
@@ -1379,7 +1249,7 @@ app/globals.css   ([data-reveal] / [data-reveal="visible"] CSS rules
 | Footer content/links                                             | `components/sections/Footer.tsx` (structure) + `data/site.ts` (values) | — |
 | Hero photo                                                        | replace `public/images/moeid.png`, and/or `Hero.tsx`'s `src` | — |
 | Hero photo's grayscale/duotone filter                              | `components/sections/Hero.tsx`                        | the `[filter:...]` Tailwind class |
-| Site-wide colors (background, accent blue, text, borders)          | `app/globals.css`                                       | the `--color-*` variables |
+| Site-wide colors (background, accent colour, text, borders)          | `app/globals.css`                                       | the `--color-*` variables |
 | Fonts                                                                | `app/layout.tsx` (which fonts load) + `tailwind.config.ts` (`fontFamily` mapping) | — |
 | Overall page width / how wide the content column is                 | `tailwind.config.ts`                                    | `maxWidth.content` |
 | Section order                                                         | `app/page.tsx`                                           | JSX order inside `<main>` |
@@ -1443,73 +1313,13 @@ created locally) the `.next/` and `node_modules/` folders — see the
 
 ## Known Drift and Open Items (as of 2026-12-03)
 
-Things where the code, the docs, or the planning files disagree, or that still
-need a decision. Items marked "Resolved" are kept for one revision so the history
-is clear.
-
-1. **Client components are six:** `Header`, `BackToTop`, `Reveal`,
-   `useInView`, `Button`, `Contact`. (`FloatingIcons` is a Server Component.)
-2. **Contact layout** is simpler than the page spec (all buttons look primary,
-   no icon links). See the `Contact.tsx` section. The footer also shows
-   LinkedIn as "(currently unavailable)" where the page spec says
-   "Coming soon".
-3. **Page title separator:** the em dash was removed from `app/layout.tsx` on
-   purpose (Resolved for the no-em-dash rule). The title template is
-   `${site.name}  ${site.title}` with two plain spaces, so the live tab title
-   has no visible separator ("Moeid Ghiady Software Developer & ..."). Optional:
-   add a colon, pipe, or hyphen in all three places: `title`,
-   `openGraph.title`, `twitter.title`.
-4. **Skills list** in `data/skills.ts` has six categories. The content file
-   (context 2) also lists "Digital Logic / FPGA (Quartus II, basic)". Decide
-   whether it stays off the site or gets added.
-5. **Hero photo filter** was removed (full colour). The page spec still says
-   "subtle dark duotone".
-6. **`data/site.ts`:** the `email` and `whatsapp` values are the real, public
-   ones. The `// TODO: replace placeholder...` comment above `socialLinks` is
-   stale and can be deleted.
-7. **Fifth project (Resolved):** Square Baby is the fifth project and
-   Agricultural Pharmacy (in progress) is the sixth. Both are in
-   `data/projects.ts`.
-8. **Next.js version (Resolved in the docs):** `package.json` and
-   `package-lock.json` now show `next` `^15.5.27` / 15.5.27 (React 18.3.1).
-   Earlier docs mentioned 16.3.6 with Turbopack and 14.2.5; neither matches the
-   current files. `tsconfig.json` still includes `.next/dev/types/**/*.ts`,
-   which looks like a leftover from an earlier Next.js version; it is harmless.
-   `eslint-config-next` is still `^14.2.35`, one major behind `next`.
-9. **Project files vs local code:** the `Contact.tsx` and `Button.tsx` in the
-   project files should be the current versions (with `"use client"`).
-10. **WhatsApp number (Resolved by decision):** the content file said the phone
-    number is never published. The owner has since chosen to publish it
-    through the `wa.me` WhatsApp link on purpose, so the "phone number" content
-    exclusion no longer applies to that link. No other place on the site shows
-    the number.
-11. **About copy (Resolved by decision):** `About.tsx` is the owner's own
-    first-person wording and is now authoritative. The third-person "working
-    toward freelance readiness" text in context 2 is superseded.
-12. **Hero pill (Resolved):** it now reads "Available for work". The wording is
-    hard-coded in `Hero.tsx`.
-13. **Unused code and config:** the `dot-grid` background utilities and `fade-up` animation in
-    `tailwind.config.ts`, `public/images/moeid-placeholder.svg`, and the
-    `site.university` field are not used anywhere.
-14. **`.gitignore` photo risk (Resolved):** the `public/images/Moeid.png` line
-    is no longer present.
-15. **Site URL (Resolved):** `site.url` was the placeholder
-    `https://moeidghiady.dev`; it is now `https://portfolio-chi-green-13ro5dp3d1.vercel.app`,
-    the address the site is live on, so `og:url`, `og:image` and `twitter:image`
-    resolve correctly. Update it again if a custom domain is added.
-16. **Fonts (Resolved):** local dev showed fallback fonts because Google Fonts
-    could not be downloaded. Fonts are now self-hosted through
-    `next/font/local` and the `@fontsource-variable/*` packages (see
-    `app/layout.tsx`).
-17. **Hover (Resolved):** cards and buttons lift 2px on hover, driven by a
-    non-moving `group` parent, with colors faded only on buttons. The old
-    `transition-all`, shadow glow and `transform-gpu` were removed because they
-    caused lag and soft text.
-18. **Squircle corners:** `app/globals.css` applies `corner-shape: squircle` to
-    everything where supported (Chrome and Edge 139 and up). Radii were bumped one
-    step (`rounded-xl` cards, `rounded-lg` buttons, `rounded-3xl` hero photo).
-19. **Open Graph image:** `public/images/og-image.png` is still a placeholder.
-    Replace it with a designed 1200 by 630 image before sharing links.
-20. **Pharmacy card image:** `public/images/projects/pharmacy.png` is a logo on a
-    white background (shown with `object-contain`). A dark-style illustration
-    would match the other cards better.
+1. **Docs consolidated:** all planning and decision notes now live in `docs/PROJECT_CONTEXT.md`. This file is the code map only.
+2. **Contact layout** is simpler than the original spec: all buttons look primary, LinkedIn is a soft red "(currently unavailable)" button. Footer LinkedIn is hard coded and reads the same.
+3. **Page title separator:** the title template uses two plain spaces (no em dash by design). Optional: add a pipe, colon or hyphen in `title`, `openGraph.title`, `twitter.title` in `app/layout.tsx`.
+4. **Skills:** six categories on the site. "Digital Logic / FPGA (Quartus II, basic)" is intentionally not shown unless added later.
+5. **`data/site.ts`:** the `// TODO: replace placeholder...` comment above `socialLinks` is stale and can be deleted. The WhatsApp number is public on purpose (via `wa.me`).
+6. **Hero pill** reads "Available for work" (hard coded in `Hero.tsx`).
+7. **Unused code and config:** the `FloatingIcons` import in `Hero.tsx` (if still present), `dot-grid` and `fade-up` in `tailwind.config.ts`, `moeid-placeholder.svg`, `site.university`, and the SVG favicon path comments.
+8. **OG image:** `public/images/og-image.png` is still a placeholder.
+9. **Security:** keep `next` on a patched 15.5.x release (15.5.29 or newer). `eslint-config-next` should be kept on the same major as `next`.
+10. **Site URL:** `site.url` points at the Vercel address. Update it if a custom domain is added.
