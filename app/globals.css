@@ -10,7 +10,6 @@
   --color-muted: #a1a1a6;
   --color-border: #27272d;
 
-  /* Accent: Warm amber for premium feel */
   --color-accent: #d97706;
   --color-accent-dim: #42280f;
 
@@ -69,5 +68,13 @@ button:focus-visible,
     opacity: 1;
     transform: none;
     transition: none;
+  }
+}
+
+@supports (corner-shape: squircle) {
+  *,
+  *::before,
+  *::after {
+    corner-shape: squircle;
   }
 }

@@ -22,7 +22,7 @@ export const capabilities: Capability[] = [
   {
     title: "Database-Backed Systems",
     description:
-      "Structuring data with PostgreSQL and SQLAlchemy for larger systems, or lighter SQLite and JSON persistence for smaller ones, matched to project scale.",
+      "Structuring data with PostgreSQL, through SQLAlchemy or Django, for larger systems, or lighter SQLite and JSON persistence for smaller ones, matched to project scale.",
     icon: "Database",
   },
   {

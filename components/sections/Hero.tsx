@@ -8,15 +8,12 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="mx-auto flex max-w-content flex-col items-center gap-16 px-6 pb-24 pt-32 md:flex-row md:items-center md:pt-40 lg:gap-20"
+      className="mx-auto flex max-w-content flex-col items-center gap-16 px-6 pb-24 pt-32 md:flex-row md:items-start md:pt-40 lg:gap-20"
     >
       <Reveal className="flex-1">
         <div className="space-y-6">
           <div>
-            <p className="text-sm font-semibold tracking-widest text-accent uppercase">
-              Welcome
-            </p>
-            <h1 className="mt-3 font-display text-5xl font-bold tracking-tight text-foreground sm:text-6xl lg:text-7xl">
+            <h1 className="font-display text-5xl font-bold tracking-tight text-foreground sm:text-6xl lg:text-7xl">
               {site.name}
             </h1>
             <p className="mt-4 text-xl font-medium text-accent">
@@ -57,7 +54,7 @@ export function Hero() {
         className="flex shrink-0 flex-col items-center gap-6 md:relative md:flex-1"
         delay={120}
       >
-        <div className="inline-flex items-center gap-3 whitespace-nowrap rounded-full border border-border bg-surface/50 px-4 py-2 font-mono text-xs font-medium text-foreground">
+        <div className="inline-flex items-center gap-3 whitespace-nowrap rounded-full border border-border bg-surface/50 px-4 py-2 font-mono text-xs font-medium text-foreground md:absolute md:bottom-full md:left-1/2 md:mb-2 md:-translate-x-1/2">
           <span className="relative flex h-3 w-3">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75 motion-reduce:animate-none" />
             <span className="relative inline-flex h-3 w-3 rounded-full bg-accent" />

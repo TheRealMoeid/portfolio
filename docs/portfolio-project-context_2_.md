@@ -98,7 +98,7 @@ Five capability items, translating skills into client/employer-facing services. 
 
 ---
 
-## Selected Projects (finalized, 4 confirmed; 5th pending)
+## Selected Projects (finalized, six projects)
 
 ### 1. ShopMate Agent
 *(repo name: AI-Store-Assistant)*
@@ -142,17 +142,32 @@ An STM32F411-based embedded fire detection and management system using a **bare-
 - **Tech:** STM32F411, C, bare-metal state machine architecture, embedded sensor/actuator integration, UART
 - **GitHub:** https://github.com/TheRealMoeid/stm32_Smart_Fire_System_Management
 
-### 5. (Pending, not yet finalized)
+### 5. Square Baby
+*(repo name: Square_Baby)*
 
-A game project from the Fundamentals of Computer Science and Programming course, final semester assignment. Confirmed it WILL be part of the Selected Projects section once ready. Not on GitHub yet. Moeid is still waiting on a friend to send him the project file (unsure if he has the latest version himself). **Do not add this to the portfolio yet.** Follow up with Moeid once he has the file, then gather: what the game is (genre/concept), language/tools used, and what it demonstrates (data structures, OOP, algorithms, etc.).
+A C++/SDL2 survival game built as the final semester project for the Fundamentals of Computer Science and Programming course. The player collects health items to grow, avoids hazards and enemies, and tries to reach the target size before shrinking away.
+
+- **Tech:** C++, SDL2, 2D game development
+- **GitHub:** https://github.com/TheRealMoeid/Square_Baby
+- **Status:** Completed
+
+### 6. Agricultural Pharmacy
+*(repo name: agricultural-pharmacy)*
+
+A Persian-language Django website for a plant-protection pharmacy, with a product catalog, expert consultation requests, farm-visit requests and a right-to-left interface. There is no cart, payment or customer account system: customers order by phone.
+
+- **Tech:** Python, Django, PostgreSQL, Tailwind CSS, Docker Compose
+- **GitHub:** https://github.com/TheRealMoeid/agricultural-pharmacy
+- **Status:** In progress (early development)
+- **Card image:** the pharmacy logo (white background), shown whole
 
 ---
 
 ## Not Yet Covered / Next Steps
 
-- **Resolution of the pending 5th project** (the game) — the only remaining open item in content/IA. Follow up once Moeid has the project file.
+- Content/IA has no open items. All six projects are on the site.
 
-**Status update:** Page Specification, Technical Architecture, and the v1 implementation are now complete (see `portfolio-project-context(3)-page-spec-and-technical-architecture.md`, `PROJECT_FILE_GUIDE.md`, and `README.md`). The only content item still open is the fifth project. A few implemented details intentionally differ from the finalized text in this file, by the owner's decision: the About section is now the owner's own first-person wording in `About.tsx` (it supersedes the About text above), the phone number is published through the WhatsApp `wa.me` link (it supersedes the phone number exclusion for that link only), and the Hero shows an "available for new projects" pill meaning ready to be hired. See Known Drift in `PROJECT_FILE_GUIDE.md`.
+**Status update:** Page Specification, Technical Architecture, and the v1 implementation are now complete (see `portfolio-project-context(3)-page-spec-and-technical-architecture.md`, `PROJECT_FILE_GUIDE.md`, and `README.md`). No content item is open now: the fifth project (Square Baby) and the sixth (Agricultural Pharmacy) are both on the site. Django was added to the skills list under Backend / APIs, and the Database-Backed Systems capability now mentions Django. A few implemented details intentionally differ from the finalized text in this file, by the owner's decision: the About section is now the owner's own first-person wording in `About.tsx` (it supersedes the About text above), the phone number is published through the WhatsApp `wa.me` link (it supersedes the phone number exclusion for that link only), and the Hero shows an "available for new projects" pill meaning ready to be hired. See Known Drift in `PROJECT_FILE_GUIDE.md`.
 
 Everything else in the content & information-architecture phase (Hero, About, Skills, Capabilities, Contact, Footer, Content Exclusions, Content Style Rules, and the first 4 Selected Projects) is finalized.
 

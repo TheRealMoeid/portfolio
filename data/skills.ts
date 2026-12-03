@@ -11,6 +11,7 @@ export const skillCategories: SkillCategory[] = [
       "Telegram Bot API",
       "aiogram",
       "python-telegram-bot",
+      "Django",
       "asyncio",
       "Business logic design",
     ],
@@ -27,7 +28,6 @@ export const skillCategories: SkillCategory[] = [
   },
   {
     category: "Databases / Data",
-    note: "Still developing",
     skills: ["PostgreSQL", "SQLAlchemy", "SQLite", "JSON persistence", "Alembic"],
   },
   {

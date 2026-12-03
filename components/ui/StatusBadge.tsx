@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 const dotColor: Record<Project["status"], string> = {
   Completed: "bg-accent",
-  "In progress": "bg-accent",
+  "In progress": "bg-sky-400",
   "Actively in development": "bg-green-500",
   "Local demo available": "bg-muted",
 };

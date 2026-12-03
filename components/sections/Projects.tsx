@@ -14,15 +14,15 @@ export function Projects() {
         <SectionHeading
           index="01"
           title="Selected Projects"
-          description="A selection of projects I've built end-to-end, with a focus on Telegram automation, backend systems, and AI-powered solutions."
+          description="A selection of projects I've built, from Telegram bots and web backends to AI-powered tools and embedded systems."
         />
       </Reveal>
 
       <div className="grid gap-8 sm:grid-cols-2">
         {projects.map((project, i) => (
-          <Reveal key={project.slug} delay={i * 80}>
-            <Card className="group flex h-full flex-col overflow-hidden p-0 transition-all duration-300 hover:border-accent/50 hover:shadow-lg hover:shadow-accent/10">
-              <div className="relative h-48 sm:h-56 border-b border-border bg-gradient-to-br from-surface to-background/80 transition-all duration-300 group-hover:from-accent/5">
+          <Reveal key={project.slug} delay={i * 80} className="group h-full">
+            <Card className="flex h-full flex-col overflow-hidden p-0">
+              <div className="relative h-48 border-b border-border bg-surface sm:h-56">
                 <ProjectIllustration
                   illustration={project.illustration}
                   title={project.title}
@@ -51,7 +51,7 @@ export function Projects() {
                   href={project.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-accent transition-all duration-200 hover:gap-3 hover:text-accent/80"
+                  className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-accent transition-colors duration-200 hover:text-accent/80"
                 >
                   <Github size={16} aria-hidden="true" />
                   View on GitHub

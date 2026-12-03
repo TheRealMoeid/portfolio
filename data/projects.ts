@@ -21,13 +21,23 @@ export const projects: Project[] = [
     github: "https://github.com/TheRealMoeid/V2Ray-sales-telegram-bot",
     illustration: "vpnvend",
   },
+{
+    slug: "agricultural-pharmacy",
+    title: "Agricultural Pharmacy",
+    description:
+      "A Persian-language Django website for a plant-protection pharmacy, with a product catalog, expert consultation requests, and a right-to-left interface.",
+    tech: ["Python", "Django", "PostgreSQL", "Tailwind CSS", "Docker Compose"],
+    status: "In progress",
+    github: "https://github.com/TheRealMoeid/agricultural-pharmacy",
+    illustration: "pharmacy",
+  },
   {
     slug: "media-download-bot",
     title: "Media Download Bot",
     description:
       "A modular Telegram bot that downloads YouTube and Instagram videos from a shared URL, with quality selection and saved language preferences.",
     tech: ["Python", "python-telegram-bot", "yt-dlp", "SQLite", "FFmpeg"],
-    status: "Actively in development",
+    status: "Local demo available",
     github: "https://github.com/TheRealMoeid/media-download-telegram-bot",
     illustration: "mediabot",
   },
