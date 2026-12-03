@@ -11,7 +11,7 @@ export const site = {
   university: "Computer Engineering student",
   url: "https://portfolio-chi-green-13ro5dp3d1.vercel.app",
   description:
-    "Portfolio of Moeid Ghiady, a Computer Engineering student building practical software: Telegram bots, backend systems, and AI-powered applications.",
+    "Portfolio of Moeid Ghiady, a Computer Engineering student building practical software: Telegram bots, Django web apps, backend systems, and AI-powered applications.",
 };
 
 export const navItems: NavItem[] = [
@@ -21,7 +21,6 @@ export const navItems: NavItem[] = [
   { label: "Contact", href: "#contact" },
 ];
 
-// TODO: replace placeholder email/WhatsApp values below with the real ones before deploying.
 export const socialLinks = {
   github: "https://github.com/TheRealMoeid",
   email: "mailto:moeid.ghiady@gmail.com",

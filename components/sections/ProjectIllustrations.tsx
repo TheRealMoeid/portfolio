@@ -7,6 +7,11 @@ const illustrationSrc: Record<Project["illustration"], string> = {
   mediabot: "/images/projects/mediabot.jpg",
   firesystem: "/images/projects/firesystem.jpg",
   squarebaby: "/images/projects/squarebaby.jpg",
+  pharmacy: "/images/projects/pharmacy.png",
+};
+
+const showWhole: Partial<Record<Project["illustration"], boolean>> = {
+  pharmacy: true,
 };
 
 export function ProjectIllustration({
@@ -19,10 +24,14 @@ export function ProjectIllustration({
   return (
     <Image
       src={illustrationSrc[illustration]}
-      alt={`${title} illustration`}
+      alt={`${title} logo`}
       fill
       sizes="(min-width: 640px) 50vw, 100vw"
-      className="object-cover"
+      className={
+        showWhole[illustration]
+          ? "bg-white object-contain p-3"
+          : "object-cover"
+      }
     />
   );
 }
