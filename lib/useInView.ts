@@ -15,14 +15,6 @@ export function useInView<T extends HTMLElement>(threshold = 0.15) {
     const node = ref.current;
     if (!node) return;
 
-    // Respect reduced-motion preference: show immediately, no observer needed.
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      setIsVisible(true);
-      return;
-    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
