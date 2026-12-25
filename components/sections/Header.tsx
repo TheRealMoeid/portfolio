@@ -65,34 +65,33 @@ export function Header() {
         </button>
       </nav>
 
-      {menuOpen && (
-        <div
-          id="mobile-menu"
-          className="border-t border-border bg-background px-6 py-4 md:hidden"
-        >
-          <div className="flex flex-col gap-1">
-            {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-                className="inline-flex min-h-11 items-center text-sm text-muted transition-colors duration-fast ease-standard hover:text-foreground"
-              >
-                {item.label}
-              </a>
-            ))}
-            <Button
-              href="#contact"
-              variant="secondary"
-              size="md"
-              className="mt-2 w-fit"
+      <div
+        id="mobile-menu"
+        hidden={!menuOpen}
+        className="border-t border-border bg-background px-6 py-4 md:hidden"
+      >
+        <div className="flex flex-col gap-1">
+          {navItems.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
               onClick={() => setMenuOpen(false)}
+              className="inline-flex min-h-11 items-center text-sm text-muted transition-colors duration-fast ease-standard hover:text-foreground"
             >
-              Get in Touch
-            </Button>
-          </div>
+              {item.label}
+            </a>
+          ))}
+          <Button
+            href="#contact"
+            variant="secondary"
+            size="md"
+            className="mt-2 w-fit"
+            onClick={() => setMenuOpen(false)}
+          >
+            Get in Touch
+          </Button>
         </div>
-      )}
+      </div>
     </header>
   );
 }

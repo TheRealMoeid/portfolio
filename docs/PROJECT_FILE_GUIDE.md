@@ -766,8 +766,11 @@ scrolls past 8px (`scrolled` state). Renders the "MG" wordmark (from
 button, and a hamburger menu that toggles a mobile dropdown below 768px
 (Tailwind's `md:` breakpoint). The menu toggle is a `type="button"` control
 with `aria-expanded` and `aria-controls="mobile-menu"`, sized 44px; mobile nav
-links and menu CTA are also at least 44px tall. The wordmark uses `-mx-2 px-2`
-so its hit area reaches 44px wide without shifting the layout.
+links and menu CTA are also at least 44px tall. The `#mobile-menu` target stays
+mounted with the `hidden` attribute while closed (and `md:hidden` on desktop),
+so `aria-controls` always resolves while closed links stay out of the
+accessibility tree and tab order. The wordmark uses `-mx-2 px-2` so its hit
+area reaches 44px wide without shifting the layout.
 
 **Important components:** `Header` — the only exported component. Internal
 state: `scrolled` (blur/border toggle), `menuOpen` (mobile menu toggle).
