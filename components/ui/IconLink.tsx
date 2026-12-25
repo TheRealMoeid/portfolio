@@ -22,13 +22,12 @@ export function IconLink({
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-2 text-sm text-muted/60",
+          "inline-flex min-h-11 max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-subtle",
           className
         )}
-        aria-label={`${label} (coming soon)`}
       >
         {Icon && <Icon size={18} aria-hidden="true" />}
-        {label}
+        {label}{" "}
         <span className="font-mono text-xs">(currently unavailable)</span>
       </span>
     );
@@ -41,7 +40,7 @@ export function IconLink({
       rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
       aria-label={label}
       className={cn(
-        "inline-flex items-center gap-2 text-sm text-muted transition-colors duration-200 hover:text-accent",
+        "inline-flex min-h-11 items-center gap-2 text-sm text-muted transition-colors duration-base ease-standard hover:text-accent",
         className
       )}
     >

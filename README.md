@@ -30,8 +30,9 @@ npm i @fontsource-variable/space-grotesk @fontsource-variable/inter @fontsource-
 Other notes:
 
 - Vercel Analytics (`@vercel/analytics`) is mounted in `app/layout.tsx` and only reports data when the site is deployed on Vercel with Web Analytics enabled.
-- `app/globals.css` applies `corner-shape: squircle` where the browser supports it (Chrome and Edge 139 and up). Other browsers keep normal rounded corners.
-- Cards and buttons lift 2px on hover. The hover is read from a parent element with the `group` class, so a Card used outside a `group` parent will not lift.
+- Corner smoothing is progressive enhancement. Components opt in with the `.shape-smooth` class, and `app/globals.css` only adds `corner-shape: squircle` inside `@supports (corner-shape: squircle)`. Standard `border-radius` remains the cross-browser foundation, so browsers without `corner-shape` keep normal rounded corners. Support varies by browser; verify target browsers instead of assuming a minimum version.
+- Interactive project `Card`s get a hover-only 2px lift plus border, surface, and shadow changes on hover and keyboard focus-within; capability cards are static. Buttons lift 1px on hover, project images scale slightly, and the GitHub arrow nudges. Hover motion is limited to hover-capable fine pointers (`future.hoverOnlyWhenSupported`), and transforms are gated with `motion-safe:` so reduced-motion users keep only color, border, and shadow feedback.
+- Contact is a bordered closing panel: Email and Telegram are primary filled buttons, WhatsApp and GitHub are secondary outlined buttons, and unavailable LinkedIn is a neutral non-interactive span. The same unavailable LinkedIn treatment is used in the footer and wraps on narrow screens.
 
 See `PROJECT_FILE_GUIDE.md` for a full file-by-file map.
 

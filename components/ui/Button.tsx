@@ -1,35 +1,92 @@
-"use client";
-
-import { AnchorHTMLAttributes } from "react";
+import {
+  AnchorHTMLAttributes,
+  HTMLAttributes,
+  ReactNode,
+} from "react";
 import { cn } from "@/lib/utils";
 
-interface ButtonProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
-  variant?: "primary" | "outline" | "soft-red";
-}
+type ButtonVariant = "primary" | "secondary" | "disabled";
+type ButtonSize = "sm" | "md";
 
-export function Button({
-  variant = "primary",
-  className,
-  children,
-  ...props
-}: ButtonProps) {
-  return (
-    <span className="group inline-flex pb-1">
-      <a
+type ButtonBaseProps = {
+  size?: ButtonSize;
+  className?: string;
+  children: ReactNode;
+};
+
+type ButtonLinkProps = ButtonBaseProps & {
+  variant?: "primary" | "secondary";
+  href: string;
+} & Omit<
+    AnchorHTMLAttributes<HTMLAnchorElement>,
+    "href" | "className" | "children"
+  >;
+
+type ButtonDisabledProps = ButtonBaseProps & {
+  variant: "disabled";
+  href?: never;
+} & Omit<HTMLAttributes<HTMLSpanElement>, "className" | "children">;
+
+export type ButtonProps = ButtonLinkProps | ButtonDisabledProps;
+
+const baseClasses =
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control shape-smooth font-medium transition-[transform,background-color,border-color,color] duration-base ease-standard active:translate-y-0";
+
+const sizeClasses: Record<ButtonSize, string> = {
+  sm: "min-h-9 px-4 text-sm",
+  md: "min-h-11 px-5 text-sm",
+};
+
+const variantClasses: Record<ButtonVariant, string> = {
+  primary:
+    "bg-accent text-background motion-safe:hover:-translate-y-px hover:bg-accent-hover active:bg-accent-pressed",
+  secondary:
+    "border border-border bg-transparent text-foreground motion-safe:hover:-translate-y-px hover:border-border-strong hover:bg-surface-raised active:border-border-strong active:bg-surface-raised",
+  disabled:
+    "cursor-default select-none border border-border bg-transparent text-subtle",
+};
+
+export function Button(props: ButtonProps) {
+  if (props.variant === "disabled") {
+    const { variant, size = "md", className, children, ...spanProps } = props;
+
+    return (
+      <span
+        {...spanProps}
+        aria-disabled="true"
         className={cn(
-          "inline-flex items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-medium transition-[transform,background-color,border-color,color] duration-200 ease-out group-hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-accent",
-          variant === "primary" &&
-            "bg-accent text-background hover:bg-accent/90",
-          variant === "outline" &&
-            "border border-border text-foreground hover:border-accent hover:text-accent",
-          variant === "soft-red" &&
-            "bg-red-400/20 text-red-300 hover:bg-red-400/30",
+          baseClasses,
+          sizeClasses[size],
+          variantClasses[variant],
           className
         )}
-        {...props}
       >
         {children}
-      </a>
-    </span>
+      </span>
+    );
+  }
+
+  const {
+    variant = "primary",
+    size = "md",
+    className,
+    children,
+    href,
+    ...anchorProps
+  } = props;
+
+  return (
+    <a
+      href={href}
+      className={cn(
+        baseClasses,
+        sizeClasses[size],
+        variantClasses[variant],
+        className
+      )}
+      {...anchorProps}
+    >
+      {children}
+    </a>
   );
 }

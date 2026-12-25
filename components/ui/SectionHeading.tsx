@@ -26,13 +26,13 @@ export function SectionHeading({
           <span className="h-px w-8 bg-border" />
         </div>
       )}
-      <h2 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+      <h2 className="text-balance font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
         {title}
       </h2>
       {description && (
         <p
           className={cn(
-            "mt-3 max-w-xl text-muted",
+            "mt-3 max-w-xl text-pretty text-muted",
             align === "center" && "mx-auto"
           )}
         >

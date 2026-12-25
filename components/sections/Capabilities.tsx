@@ -22,8 +22,8 @@ export function Capabilities() {
           )[capability.icon];
 
           return (
-            <Reveal key={capability.title} delay={i * 60} className="group h-full">
-              <Card className="h-full">
+            <Reveal key={capability.title} delay={i * 60} className="h-full">
+              <Card className="h-full p-6">
                 {Icon && (
                   <Icon
                     size={22}
@@ -31,10 +31,10 @@ export function Capabilities() {
                     aria-hidden="true"
                   />
                 )}
-                <h3 className="mt-4 font-display text-base font-semibold text-foreground">
+                <h3 className="mt-4 text-balance font-display text-base font-semibold text-foreground">
                   {capability.title}
                 </h3>
-                <p className="mt-2 text-sm text-muted">
+                <p className="mt-2 text-pretty text-sm leading-relaxed text-muted">
                   {capability.description}
                 </p>
               </Card>
@@ -44,7 +44,7 @@ export function Capabilities() {
       </div>
 
       <Reveal delay={300}>
-        <p className="mt-10 text-sm text-muted">{embeddedNote}</p>
+        <p className="mt-10 text-pretty text-sm text-muted">{embeddedNote}</p>
       </Reveal>
     </section>
   );

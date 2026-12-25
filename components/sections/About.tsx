@@ -12,27 +12,28 @@ export function About() {
 
       <div className="grid gap-12 md:grid-cols-2 md:items-center">
         <Reveal>
-          <div className="space-y-5 text-muted">
+          <div className="space-y-5 text-pretty leading-relaxed text-muted">
             <p>
-              I&apos;m a Computer Engineering student interested in building practical 
-              software, backend systems, automation tools, and AI-powered 
-              applications. Most of my experience comes from personal projects, 
-              including Telegram bots and backend development.
+              I&apos;m a Computer Engineering student interested in building
+              practical software, backend systems, automation tools, and
+              AI-powered applications. Most of my experience comes from
+              personal projects, including Telegram bots and backend
+              development.
             </p>
             <p>
-              I&apos;m continuing to develop my skills through hands-on projects, 
-              focusing on writing reliable, maintainable software and preparing 
-              for professional development work.
+              I&apos;m continuing to develop my skills through hands-on
+              projects, focusing on writing reliable, maintainable software
+              and preparing for professional development work.
             </p>
-            <p className="font-mono text-xs text-muted/80">
+            <p className="font-mono text-xs text-subtle">
               {site.location}, {site.age} years old
             </p>
           </div>
         </Reveal>
 
         <Reveal delay={100}>
-          <div className="relative mx-auto aspect-[4/3] w-full max-w-md overflow-hidden rounded-lg bg-background p-1">
-            <div className="relative h-full w-full overflow-hidden rounded-md">
+          <div className="relative mx-auto aspect-[4/3] w-full max-w-md overflow-hidden rounded-card shape-smooth border border-border bg-surface p-2">
+            <div className="relative h-full w-full overflow-hidden rounded-media shape-smooth border border-border">
               <Image
                 src="/images/about-graphic.png"
                 alt="Illustration of a minimal developer workspace"

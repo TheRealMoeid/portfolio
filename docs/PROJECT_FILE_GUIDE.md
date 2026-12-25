@@ -8,8 +8,8 @@ something.
 
 ## Project Overview
 
-This is a Next.js App Router site (scaffolded on Next.js 14; `package.json` now pins `next` at `^15.5.27` and the lockfile resolves 15.5.27) written in TypeScript and styled with
-Tailwind CSS. It is a **single scrolling page** (`app/page.tsx`) built by
+This is a Next.js App Router site (`package.json` requires `next` `^16.5.3`; the lockfile resolves 16.5.3 with React 19.3.1) written in TypeScript and styled with
+Tailwind CSS 3.4.19. It is a **single scrolling page** (`app/page.tsx`) built by
 stacking eight section components in order: Header, Hero, Projects, Skills,
 Capabilities, About, Contact, Footer. A ninth, purely decorative component
 (`FloatingIcons`) sits behind the sections on very wide screens.
@@ -30,16 +30,16 @@ over it. This means:
 Everything is a **React Server Component** by default (the Next.js App
 Router default). A file only becomes a **Client Component** — meaning it can
 use `useState`, `useEffect`, or browser APIs — if it starts with the
-`"use client"` directive on line 1. Six files in this project do:
-`Header.tsx`, `BackToTop.tsx`, `Reveal.tsx`, `useInView.ts`, `Button.tsx`, and
-`Contact.tsx`. Everything
+`"use client"` directive on line 1. Four files in this project do:
+`Header.tsx`, `BackToTop.tsx`, `Reveal.tsx`, and `lib/useInView.ts`. Everything
 else renders once on the server/at build time and ships as static HTML.
 
 **Server/client boundary rule (this caused a real build error):** a Server
 Component cannot pass a function (for example `onClick`) as a prop to a Client
-Component. `Reveal` and `Button` are Client Components, so any file that hands
-them an event handler must itself be a Client Component. That is why
-`Contact.tsx` starts with `"use client"`.
+Component. `Reveal` is a Client Component, so any file that hands it a function
+must itself be a Client Component. `Header` owns its menu `onClick`, while
+`Contact` and `Button` are Server Components again because they render plain
+anchors and no longer pass event handlers.
 
 ---
 
@@ -50,7 +50,7 @@ portfolio/
 ├── app/
 │   ├── layout.tsx          # Root HTML shell, fonts, <head> metadata, Vercel Analytics
 │   ├── page.tsx             # Composes all sections in order
-│   ├── globals.css          # Theme colors, base styles, scroll-reveal CSS
+│   ├── globals.css          # Theme colors, radius/shadow/motion tokens, base styles, reveal CSS, squircle enhancement
 │   └── icon.svg             # Favicon (Next.js file convention): "MG" monogram
 ├── components/
 │   ├── sections/             # One file per page section
@@ -91,7 +91,7 @@ portfolio/
 │       ├── projects/            # One JPG per project card
 │       ├── moeid-placeholder.svg # Grey silhouette placeholder (unused)
 │       └── og-image.png         # Social share preview image (placeholder)
-├── tailwind.config.ts         # Design tokens (colors, fonts, max-width)
+├── tailwind.config.ts         # Design tokens (colors, radii, shadows, motion, fonts, max-width)
 ├── postcss.config.js          # Wires Tailwind into the CSS build
 ├── next.config.js             # Next.js build/runtime settings
 ├── tsconfig.json              # TypeScript compiler settings, @/ path alias
@@ -199,57 +199,65 @@ otherwise harmless to remove — it's fully self-contained).
 
 ### `app/globals.css`
 
-**Purpose:** Site-wide CSS: theme color variables, base element styles, the
-scroll-reveal animation mechanics, and accessibility affordances.
+**Purpose:** Site-wide CSS: theme color variables, radius/elevation/motion
+tokens, base element styles, the scroll-reveal animation mechanics,
+progressive corner smoothing, and accessibility affordances.
 
 **Responsibilities:**
-- Defines the entire color palette as CSS custom properties on `:root`:
+- Defines the color palette as CSS custom properties on `:root`:
   `--color-background`, `--color-surface`, `--color-foreground`,
-  `--color-muted`, `--color-border`, `--color-accent`,
-  `--color-accent-dim`. These are the single source of truth for every
-  color used across the site (Tailwind just aliases them — see
-  `tailwind.config.ts`).
+  `--color-muted`, `--color-border`, `--color-accent`, `--color-accent-dim`,
+  plus the interaction/elevation additions `--color-surface-raised`,
+  `--color-border-strong`, `--color-subtle`, `--color-accent-hover`, and
+  `--color-accent-pressed`. These are the single source of truth for every
+  color used across the site (Tailwind aliases them in `tailwind.config.ts`).
+- Defines the radius scale (`--radius-media`, `--radius-control` at `0.75rem`;
+  `--radius-card` at `1.25rem`; `--radius-feature` at `1.5rem`), card rest/hover
+  shadows (`--shadow-card`, `--shadow-card-hover`, including contact shadow and
+  inset rim highlight), and motion tokens (`--ease-standard`,
+  `--duration-fast`/`base`/`slow` at 140/180/280ms).
 - Sets `border-color` globally to the border token, a base `font-size` of
   106.25% on `html` (17px instead of the browser default 16px, so every
-  `rem`-based Tailwind size scales up slightly), smooth-scrolling
-  behavior, and `scroll-padding-top` (so anchor-jump navigation doesn't
-  tuck content under the fixed header).
-- Defines `::selection` (text-selection highlight) color and visible
-  keyboard focus outlines (`:focus-visible`) — an accessibility
-  requirement from the original project brief.
-- Defines the `[data-reveal]` / `[data-reveal="visible"]` CSS pair that
-  drives the fade-up scroll animation, plus a `prefers-reduced-motion`
-  override that disables it for users who've asked their OS to reduce
+  `rem`-based Tailwind size scales up slightly), smooth-scrolling behavior,
+  and `scroll-padding-top` (so anchor-jump navigation doesn't tuck content
+  under the fixed header).
+- Defines `::selection` (text-selection highlight) and visible keyboard focus
+  outlines (`:focus-visible`) — an accessibility requirement from the original
+  project brief.
+- Defines the `[data-reveal]` / `[data-reveal="visible"]` CSS pair that drives
+  the fade-up scroll animation, plus a `prefers-reduced-motion` override that
+  disables it (and smooth scrolling) for users who've asked their OS to reduce
   motion.
+- Adds `corner-shape: squircle` only to `.shape-smooth` elements inside
+  `@supports (corner-shape: squircle)`. Normal `border-radius` is always set by
+  Tailwind classes, so browsers without `corner-shape` keep standard rounded
+  corners.
 
 **Dependencies / Related files:** Imported once, only from
-`app/layout.tsx`. The color variables here are referenced both by
-`tailwind.config.ts` (as `var(--color-*)`, so Tailwind classes like
-`bg-background` or `text-accent` work) and directly inline by SVG
-illustrations (`ProjectIllustrations.tsx`, `About.tsx`'s
-`AbstractGraphic`), which use `stroke="var(--color-accent)"` instead of a
-Tailwind class because SVG attributes don't accept Tailwind utility
-classes.
+`app/layout.tsx`. The variables here are referenced by
+`tailwind.config.ts` (as `var(--color-*)`, radius/shadow/motion vars, so
+utilities like `bg-background`, `rounded-card`, `shadow-card`, and
+`duration-base` work) and directly by base CSS rules such as focus outlines.
+Components opt into corner smoothing with `shape-smooth`.
 
 **Safe to modify:** **This is the file to edit to change the site's color
-scheme.** Change any of the six `--color-*` hex values and the change
-propagates everywhere automatically — cards, buttons, text, borders, SVG
-illustrations, all of it. Also safe: tweaking the fade-up distance/duration
-in `[data-reveal]`, adjusting `scroll-padding-top` if you change the
-header's height.
+scheme.** Change any `--color-*` hex value and the change propagates everywhere
+automatically. Also safe: tweaking the fade-up distance/duration in
+`[data-reveal]`, adjusting `scroll-padding-top` if you change the header's
+height, or tuning the shared radius/shadow/motion tokens.
 
-**Be careful with:** Renaming any `--color-*` variable requires updating
-`tailwind.config.ts`'s `theme.extend.colors` block to match (they're wired
-together by name), plus every inline SVG that references
-`var(--color-accent)` directly. Removing the `[data-reveal]` rules breaks
-the fade-up animation for every section (they'd just always be visible at
-opacity 1, since `Reveal.tsx` only toggles the `data-reveal` attribute —
-the actual animation lives here).
+**Be careful with:** Renaming any `--color-*`, `--radius-*`, `--shadow-*`, or
+`--duration-*` variable requires updating `tailwind.config.ts` to match (they're
+wired together by name). Removing the `[data-reveal]` rules breaks the fade-up
+animation for every section (they'd just always be visible at opacity 1, since
+`Reveal.tsx` only toggles the `data-reveal` attribute — the actual animation
+lives here).
 
-**What can break:** Deleting `--color-accent` (or renaming it without
-updating the ~15 other references across Tailwind config, SVGs, and
-component classes) will cause `var(--color-accent)` to resolve to nothing,
-turning the accent colour transparent/invisible across the whole site.
+**What can break:** Deleting `--color-accent` (or renaming it without updating
+`tailwind.config.ts` and component classes) makes every `accent` utility
+resolve to nothing, turning the accent colour transparent/invisible across the
+site. Removing the `@supports` wrapper would apply `corner-shape: squircle`
+without a capability check, so keep standard radii as the fallback.
 
 ---
 
@@ -270,8 +278,8 @@ wrong.
   any other string here without also adding it to this union (and to
   `StatusBadge.tsx`'s `dotColor` map, see below).
 - `Project.illustration` is likewise a closed union: `"shopmate" |
-  "vpnvend" | "mediabot" | "firesystem" | "squarebaby"`. This must match a key in
-  `ProjectIllustrations.tsx`'s `illustrationSrc`.
+  "vpnvend" | "mediabot" | "firesystem" | "squarebaby" | "pharmacy"`. This
+  must match a key in `ProjectIllustrations.tsx`'s `illustrationSrc`.
 
 **Dependencies / Related files:** Imported by every file in `data/`, by
 `StatusBadge.tsx`, and by `ProjectIllustrations.tsx`.
@@ -416,9 +424,10 @@ visually after changing an icon name, since nothing will warn you.
 "secondary" | "disabled"`). Email and Telegram are `"primary"`, WhatsApp and
 GitHub are `"secondary"`, LinkedIn is `"disabled"`.
 
-**Important:** `Contact.tsx` currently renders primary and secondary links
-identically (all as filled `Button`s) and only uses each link's `label` and
-`href`, so the `icon` field is unused at the moment.
+**Important:** `Contact.tsx` splits links by `variant` into primary
+(Email/Telegram), secondary (WhatsApp/GitHub), and disabled (LinkedIn), so the
+`icon` field is used for the disabled `IconLink`. Primary and secondary links
+render as `Button`s with different visual hierarchy.
 
 **Dependencies / Related files:** Imports `socialLinks` from `data/site.ts` for
 most `href` values (LinkedIn's `href` is the placeholder `"#"`). Rendered by
@@ -506,62 +515,70 @@ that's the point of having them, but also the main risk.
 
 ### `components/ui/Button.tsx`
 
-**Purpose:** The pill-shaped CTA button used in the Header, Hero, and
-Contact sections.
+**Purpose:** The shared CTA button used in the Header, Hero, and Contact
+sections. It is a Server Component.
 
-**Responsibilities:** Renders an `<a>` tag (not a `<button>` — every "Button"
-in this site is actually a link) with two visual `variant`s: `"primary"`
-(filled, accent background) and `"outline"` (bordered, transparent).
-Accepts and spreads all standard anchor props (`href`, `target`, `onClick`,
-etc.) via `...props`.
+**Responsibilities:** Renders an `<a>` tag (not a `<button>` — every enabled
+"Button" in this site is a link) with two link variants: `"primary"` (default;
+filled accent background with dark `text-background`, `accent-hover` on hover,
+`accent-pressed` on active) and `"secondary"` (transparent with a border,
+raising the surface and border contrast on hover/active). It also accepts a
+`"disabled"` variant with no `href`, which renders a non-interactive `<span>`
+with `aria-disabled="true"` instead of an anchor. Sizes are `"sm"` (header
+desktop CTA, min-height 2.25rem / ~38.3px) and `"md"` (default, touch/target
+min-height 2.75rem / 46.8px). The base uses `rounded-control` + `shape-smooth`
+and global focus-visible outlines. Hover lift (`-translate-y-px`) is
+`motion-safe:` and hover-gated, so color feedback remains under reduced motion.
 
 **Dependencies / Related files:** Uses `cn()` from `lib/utils.ts`. Used by
-`Header.tsx` ("Get in Touch"), `Hero.tsx` ("View Projects", "Get in
-Touch"), `Contact.tsx` (Email/Telegram primary buttons).
+`Header.tsx` ("Get in Touch", sizes `sm` desktop / `md` mobile menu),
+`Hero.tsx` ("View Projects" primary, "Get in Touch" secondary, size `md`), and
+`Contact.tsx` (primary Email/Telegram, secondary WhatsApp/GitHub, size `md`).
 
-**Current state:** `Button.tsx` is now a `"use client"` component and has a
-third variant, `"soft-red"` (muted red, used by `Contact.tsx` for the
-unavailable LinkedIn button). Variants: `primary`, `outline`, `soft-red`.
+**Safe to modify:** Visual tweaks (padding, radius, hover transition) are safe
+and apply everywhere at once. If adding or changing a variant, update the
+`ButtonVariant` union and `variantClasses` map. Keep the disabled variant as a
+`<span>` so it is not keyboard-focusable or announced as a link.
 
-**Safe to modify:** Visual tweaks (padding, border radius, hover
-transition) are safe and apply everywhere at once — that's usually what
-you want for a design-system component. Adding a third `variant` is safe
-if you also handle it in the conditional classes.
+**Be careful with:** Since enabled buttons always render an `<a>`, don't pass
+it a `type="submit"` expecting button-form behavior — it won't work (there's no
+`<form>` on this site regardless, per project convention). Only `Header.tsx`
+(a Client Component) passes `onClick` to `Button`.
 
-**Be careful with:** Since it always renders an `<a>`, don't pass it a
-`type="submit"` expecting button-form behavior — it won't work (there's no
-`<form>` on this site regardless, per project convention).
-
-**What can break:** A syntax error here breaks every CTA button on the
-site simultaneously (it's used in 3 different sections).
+**What can break:** A syntax error here breaks every CTA button on the site
+simultaneously (it's used in 3 different sections).
 
 ---
 
 ### `components/ui/Card.tsx`
 
-**Purpose:** The shared bordered-box shell used for project cards,
-capability cards, and (indirectly, via composition) nothing else.
+**Purpose:** The shared bordered-box shell used for project cards and
+capability cards. It has **no default padding**; callers add their own.
 
-**Responsibilities:** A `<div>` with the standard border/radius/padding/
-hover-lift treatment. Accepts `className` to extend/override, and spreads
-remaining `HTMLAttributes`.
+**Responsibilities:** A `<div>` with `rounded-card`, `shape-smooth`, 1px
+border, `bg-surface`, and `shadow-card`. Accepts `className` to extend/override,
+`interactive` (default `false`), and spreads remaining `HTMLAttributes`.
+When `interactive` is true it adds `group` plus border, surface, and shadow
+feedback on hover and `focus-within`, and a `motion-safe:hover` 2px lift. Static
+cards get only the rest shadow and normal border.
 
-**Dependencies / Related files:** Used by `Projects.tsx` (with
-`className="flex h-full flex-col p-0"` to override the default padding,
-since project cards need a full-bleed illustration at the top) and
-`Capabilities.tsx` (default padding, no override).
+**Dependencies / Related files:** Used by `Projects.tsx` with `interactive`
+and `className="flex h-full flex-col"`; the project card supplies its own inset
+media wrapper and text padding. Used by `Capabilities.tsx` as a static card
+with `className="h-full p-6"`.
 
-**Safe to modify:** Adjusting border color/radius, padding, or the hover
-animation (`hover:-translate-y-1`) changes both Projects and Capabilities
-cards at once.
+**Safe to modify:** Adjusting the shared border color/radius/shadow or the
+interactive feedback changes both card types where applicable, but capability
+cards must remain static. Change the `interactive` logic only if a card
+actually contains an interactive action.
 
-**Be careful with:** If you change the default `p-6` padding, remember
-`Projects.tsx` explicitly overrides it to `p-0` and re-applies padding
-manually inside (`<div className="... p-6">` around the text content) —
-so a global padding change won't visually affect project cards the same
-way it affects capability cards.
+**Be careful with:** Because padding was removed from `Card`, any new consumer
+must add its own padding (for example `p-6`). Project cards add `px-2 pt-2` for
+the media inset and `p-6 pt-5` for the content area.
 
-**What can break:** Low risk — this is a simple presentational wrapper.
+**What can break:** Low risk — this is a simple presentational wrapper. Do not
+put `interactive` on capability cards; they have no action and should not
+react.
 
 ---
 
@@ -571,7 +588,7 @@ way it affects capability cards.
 (Projects) and skill names (Skills).
 
 **Responsibilities:** A `<span>` styled as a rounded, bordered, monospace-
-text pill.
+text pill with `whitespace-nowrap` so short labels stay on one line.
 
 **Dependencies / Related files:** Used by `Projects.tsx` (one per item in
 `project.tech`) and `Skills.tsx` (one per item in `category.skills`).
@@ -648,15 +665,17 @@ if sections are reordered without updating the props.
 special "disabled" rendering for links that do not exist yet (LinkedIn).
 
 **Responsibilities:** Looks up an icon component by string name from
-`lucide-react`. If `disabled` is true, renders a non-clickable `<span>` whose
-visible text is the label plus "(currently unavailable)" (its `aria-label` still
-says "coming soon", a small mismatch you may want to align). Otherwise renders
-a real link and adds `target="_blank" rel="noopener noreferrer"` only when the
-`href` starts with `"http"`.
+`lucide-react`. If `disabled` is true, renders a non-clickable, non-focusable
+`<span>` with `text-subtle`, a minimum 44px height, wrapping enabled, and
+visible text `{label} (currently unavailable)` with a real space before the
+note (no conflicting `aria-label`). Otherwise renders a real link with a
+44px minimum height and adds `target="_blank" rel="noopener noreferrer"` only
+when the `href` starts with `"http"`.
 
 **Dependencies / Related files:** Used by `Hero.tsx` (GitHub/Telegram/Email
-row) and `Footer.tsx` (Email/GitHub/LinkedIn). **It is no longer used by
-`Contact.tsx`**, which now renders everything through `Button`.
+row), `Footer.tsx` (Email/GitHub/disabled LinkedIn), and `Contact.tsx`
+(disabled LinkedIn). Linked-in profile activation requires updates in both
+Contact data and Footer as noted above.
 
 **Safe to modify:** Visual styling. The `icon` prop follows the same
 lucide-react naming rule as `data/capabilities.ts`.
@@ -673,8 +692,11 @@ near the footer, and smooth-scrolls back to the top when clicked.
 
 **Responsibilities:** Uses an `IntersectionObserver` (its own, separate
 from `useInView.ts`) watching for the element with `id="site-footer"` to
-enter the viewport; toggles its own visibility accordingly. On click,
-calls `window.scrollTo({ top: 0, behavior: "smooth" })`.
+enter the viewport; toggles its own visibility accordingly. Renders a 44px
+(`h-11 w-11`) circular control with card shadow tokens and a subtle arrow
+nudge. On click, checks `prefers-reduced-motion` and calls
+`window.scrollTo({ top: 0, behavior: "smooth" })`, or `"auto"` when reduced
+motion is requested.
 
 **Dependencies / Related files:** **Depends on `id="site-footer"` existing
 somewhere on the page** — currently set on the `<footer>` element in
@@ -744,7 +766,9 @@ event listener) to toggle a blurred/bordered background once the user
 scrolls past 8px (`scrolled` state). Renders the "MG" wordmark (from
 `site.initials`), the four nav links (from `navItems`), a "Get in Touch"
 button, and a hamburger menu that toggles a mobile dropdown below 768px
-(Tailwind's `md:` breakpoint).
+(Tailwind's `md:` breakpoint). The menu toggle is a `type="button"` control
+with `aria-expanded` and `aria-controls="mobile-menu"`, sized 44px; mobile nav
+links and menu CTA are also at least 44px tall.
 
 **Important components:** `Header` — the only exported component. Internal
 state: `scrolled` (blur/border toggle), `menuOpen` (mobile menu toggle).
@@ -772,7 +796,7 @@ use `useState`).
 
 **Purpose:** Top of page: name, title, tagline, location, CTAs, social icons, photo.
 
-**Responsibilities:** Two column layout (stacks on mobile). Left: "Welcome" label, name, title in accent colour, tagline, location, the View Projects and Get in Touch buttons, and the GitHub/Telegram/Email icon row. Right: an "Available for work" pill (pinging accent dot, disabled under `motion-reduce`), then the photo (`/images/moeid.png`) in a rounded bordered frame with a soft accent glow behind it. The photo is shown in full colour.
+**Responsibilities:** Two column layout (stacks on mobile). Left: name, title in accent colour, tagline, location, the View Projects and Get in Touch buttons, and the GitHub/Telegram/Email icon row. Right: an "Available for work" pill with a static accent dot (no ping animation), then the photo (`/images/moeid.png`) in a rounded-feature frame with a soft accent glow behind it, border, card shadow, and progressive squircle smoothing. The photo is shown in full colour. The pill sits above the portrait on desktop.
 
 **Dependencies:** `site` and `socialLinks` from `data/site.ts`; `Button`, `IconLink`, `Reveal`; Next `<Image>`.
 
@@ -807,8 +831,8 @@ height, so they spread out or bunch up if the page height changes.
 
 **Safe to modify:** Add, remove, or move items in the `items` array. Safe to
 remove entirely: delete the component, its line and import in `app/page.tsx`,
-the unused import in `Hero.tsx`, and (if nothing else needs them) the
-`simple-icons` dependency and the `float` animation.
+and (if nothing else needs them) the `simple-icons` dependency and the `float`
+animation.
 
 **Be careful with:** Each `si*` import must be a real export of the installed
 `simple-icons` version. All fourteen currently used exports were checked against
@@ -824,10 +848,12 @@ the Skills section; they are decoration only.
 column on mobile).
 
 **Responsibilities:** Maps over `projects` from `data/projects.ts`,
-rendering each as a `Card` with: an illustration header (via
-`ProjectIllustration`), title + `StatusBadge`, description, tech `Tag`
-pills, and a "View on GitHub" link. Each card fades in with a staggered
-delay (`delay={i * 80}`).
+rendering each as an interactive `Card` (`interactive`, `flex h-full flex-col`)
+with: an inset 16:9 media plate (inside an `px-2 pt-2` wrapper, using
+`rounded-media shape-smooth`), then in the padded content area a status row
+(`StatusBadge`) above the title, description, tech `Tag` pills, and a divider
+with a 44px-tall "View on GitHub" link plus trailing `ArrowUpRight` nudge.
+Each card fades in with a staggered delay (`delay={i * 80}`).
 
 **Dependencies / Related files:** Reads `projects` from
 `data/projects.ts`. Uses `SectionHeading`, `Card`, `Tag`, `StatusBadge`,
@@ -852,7 +878,7 @@ above.
 
 **Purpose:** Renders the image at the top of each project card.
 
-**Responsibilities:** `illustrationSrc` maps each `Project["illustration"]` key to a JPG in `public/images/projects/` (`shopmate`, `vpnvend`, `mediabot`, `firesystem`, `squarebaby`, plus the pharmacy logo PNG, which is shown whole). `ProjectIllustration` renders it with Next `<Image fill>` and `object-cover`.
+**Responsibilities:** `illustrationSrc` maps each `Project["illustration"]` key to an image in `public/images/projects/` (`shopmate`, `vpnvend`, `mediabot`, `firesystem`, `squarebaby`, plus the pharmacy logo PNG, which is shown whole on a white matte). `ProjectIllustration` renders it with Next `<Image fill>`, alt text noting it is a project preview, and `object-cover`; the pharmacy exception uses `bg-white object-contain p-3`. A subtle motion-safe image scale responds to the parent card's hover (`group-hover:scale-[1.015]`).
 
 **Adding a project image:** (1) add the key to the `illustration` union in `types/index.ts`, (2) add the key and path in `illustrationSrc` here, (3) put the JPG in `public/images/projects/`. Missing step 1 or 2 is a TypeScript error. A missing file only shows up as a 404 in the browser.
 
@@ -885,7 +911,8 @@ the basic `SkillCategory` shape.
 work line.
 
 **Responsibilities:** Maps over `capabilities` from
-`data/capabilities.ts`, rendering each as a `Card` with a lucide icon
+`data/capabilities.ts`, rendering each as a **static** `Card` (no
+`interactive` prop) with explicit `p-6` padding, a lucide icon
 (looked up dynamically by name string, same pattern as `IconLink.tsx`),
 title, and description. Renders `embeddedNote` below the grid as a plain
 quiet paragraph (intentionally not its own card, per the finalized design
@@ -908,7 +935,7 @@ no build error.
 
 **Purpose:** About section: the owner's first person bio plus an illustration.
 
-**Responsibilities:** Two paragraphs of bio text (hard coded in this file, not in `data/`), a small mono line with `site.location` and `site.age`, and an image (`/images/about-graphic.png`, an illustration of a developer workspace, not a photo).
+**Responsibilities:** Two paragraphs of bio text (hard coded in this file, not in `data/`), a small mono line with `site.location` and `site.age`, and an image (`/images/about-graphic.png`, an illustration of a developer workspace, not a photo) inside a bordered card frame with an inset `rounded-media` image plate and progressive squircle smoothing.
 
 **Safe to modify:** Edit the `<p>` tags directly. Swap the image by replacing the file or changing `src`.
 
@@ -916,34 +943,29 @@ no build error.
 
 ### `components/sections/Contact.tsx`
 
-**Purpose:** The centered Contact section.
+**Purpose:** The centered Contact section, rendered as a bordered closing
+panel. It is a **Server Component** (no `"use client"`).
 
-**Client Component:** the file starts with `"use client"`. This is required,
-not optional. The disabled LinkedIn button is given an `onClick` (to
-`preventDefault`), and a Server Component cannot pass a function to `Button` or
-`Reveal` (both Client Components). Without `"use client"` the page returns a 500
-with "Event handlers cannot be passed to Client Component props".
-
-**Responsibilities:** Splits `contactLinks` into three groups by `variant`.
-Primary (Email, Telegram) and secondary (WhatsApp, GitHub) links are **both
-rendered as filled `primary` Buttons**, so they look identical. Disabled links
-(LinkedIn) render as a `soft-red` Button with `href` undefined,
-`aria-disabled="true"`, `tabIndex={-1}`, and the text "{label} (currently
-unavailable)".
+**Responsibilities:** Splits `contactLinks` into three groups by `variant` and
+renders them inside a `max-w-2xl` panel (`rounded-card shape-smooth`, border,
+`bg-surface`, `shadow-card`). Primary links (Email, Telegram) are filled
+`primary` Buttons; secondary links (WhatsApp, GitHub) are outlined `secondary`
+Buttons, separated by a thin divider. On mobile each button spans the panel
+width; from `sm:` they wrap centered. Disabled links (LinkedIn) render as a
+neutral, non-interactive `IconLink` `<span>` with "(currently unavailable)".
+The panel, buttons, and links keep 44px touch targets.
 
 **Dependencies / Related files:** `contactLinks` from `data/contact.ts`;
-`SectionHeading` (no `index` prop, Contact has no number); `Button`; `Reveal`.
+`SectionHeading` (no `index` prop, Contact has no number); `Button`;
+`IconLink`; `Reveal`.
 
-**Differs from the page spec:** the spec called for two large primary buttons
-plus smaller secondary icon links and a muted "Coming soon" LinkedIn. The
-current code is simpler. Either update the spec or restyle this section.
+**Safe to modify:** Layout/spacing and the disabled note styling. Keep
+unavailable links non-focusable and rendered as a `<span>` rather than a
+button or anchor.
 
-**Safe to modify:** Layout/spacing and the disabled-button text. If you would
-rather keep this file a Server Component, remove the `onClick` and use
-`pointer-events-none` in the class list instead, then drop `"use client"`.
-
-**What can break:** Removing `"use client"` while the `onClick` exists brings
-back the 500 error. A typo'd `variant` in the data file makes that link vanish.
+**What can break:** A typo'd `variant` in the data file makes that link vanish.
+A missing `disabled` prop on a placeholder link would turn it into a real
+anchor with `href="#"`.
 
 ---
 
@@ -953,8 +975,10 @@ back the 500 error. A typo'd `variant` in the data file makes that link vanish.
 
 **Responsibilities:** Computes the current year with `new Date
 ().getFullYear()` (so the copyright year updates automatically every year
-with no manual edits needed). Renders name, "© {year} {name}", and Email/
-GitHub/disabled-LinkedIn `IconLink`s.
+with no manual edits needed). Renders the name and copyright stacked on the
+left and the Email/GitHub/disabled-LinkedIn `IconLink`s on the right. Reserves
+right padding at `sm+` (`sm:pr-20`) and bottom padding on mobile (`pb-24`) so
+the floating BackToTop button does not cover footer content.
 
 **Dependencies / Related files:** Reads `site.name` and `socialLinks` from
 `data/site.ts`. Uses `IconLink`. **Sets `id="site-footer"` on the
@@ -977,9 +1001,10 @@ back-to-top button.
 ### `tailwind.config.ts`
 
 **What it controls:** Tailwind's design tokens for this project — which
-files Tailwind scans for class names (`content`), the custom color
-palette, font family mappings, the shared max page width, and a couple of
-extra utilities.
+files Tailwind scans for class names (`content`), future hover gating
+(`future.hoverOnlyWhenSupported`), the semantic color palette, radius scale,
+card shadows, motion durations/easing, font family mappings, the shared max
+page width, and a couple of extra utilities.
 
 **Key sections:**
 - `content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"]` — this
@@ -987,17 +1012,29 @@ extra utilities.
   **If you add a new folder of components outside `app/` or
   `components/`, you must add it here or its Tailwind classes won't be
   included in the final CSS.**
-- `colors`: aliases Tailwind color names (`background`, `surface`,
-  `foreground`, `muted`, `border`, `accent`, `accent-dim`) to the CSS
-  variables defined in `globals.css`. This is what makes `bg-background`,
-  `text-accent`, `border-border`, etc. work as Tailwind classes.
+- `future.hoverOnlyWhenSupported: true` — wraps hover variants in
+  `@media (hover: hover) and (pointer: fine)` so touch devices do not get
+  stuck hover states. Combined with `motion-safe:` on transforms, hover
+  motion is limited to hover-capable non-reduced-motion users.
+- `colors`: aliases Tailwind names to the CSS variables in `globals.css`:
+  `background`, `surface`, `surface-raised`, `foreground`, `muted`, `subtle`,
+  `border`, `border-strong`, `accent`, `accent-dim`, `accent-hover`,
+  `accent-pressed`. This is what makes `bg-surface-raised`, `text-subtle`,
+  `border-border-strong`, `bg-accent-hover`, etc. work.
+- `borderRadius`: maps `media`, `control` (`0.75rem`), `card` (`1.25rem`),
+  `feature` (`1.5rem`) to the CSS variables. Pills still use Tailwind's
+  `rounded-full`.
+- `boxShadow`: `card` and `card-hover` map to `--shadow-card` and
+  `--shadow-card-hover`.
+- `transitionDuration` / `transitionTimingFunction`: `fast` (140ms), `base`
+  (180ms), `slow` (280ms), and `standard` (`cubic-bezier(0.2, 0, 0, 1)`).
 - `fontFamily`: `display`/`body`/`mono` map to the CSS variables set by
-  `next/font/google` in `layout.tsx`.
+  `next/font/local` in `layout.tsx`.
 - `maxWidth.content: "1120px"` — the shared max-width used by every
   section's outer wrapper (`max-w-content`), controlling the page's
   overall content width.
 - `keyframes`/`animation` `float` (a 6s vertical bob) is used by
-  `FloatingIcons.tsx` via `animate-float`.
+  `FloatingIcons.tsx` via `animate-float` (disabled under `motion-reduce`).
 - `backgroundImage`/`backgroundSize` (`dot-grid`) and `keyframes`/
   `animation` (`fade-up`) are defined but **currently unused** anywhere in
   the codebase — they were scaffolded per the approved mockup's "subtle
@@ -1006,12 +1043,14 @@ extra utilities.
   keep the config lean.
 
 **Safe to change:** `maxWidth.content` (changes the site's overall
-width), any `colors` hex-free alias (they just point at the CSS
-variables, so change the variables in `globals.css` instead — changing
-the names here without updating `globals.css` and every Tailwind class
-that uses them is not recommended).
+width), any `colors` alias (they just point at the CSS variables, so change
+the variables in `globals.css` instead — changing the names here without
+updating `globals.css` and every Tailwind class that uses them is not
+recommended), or the radius/shadow/motion scales in sync with
+`globals.css`.
 
-**Values with dependencies elsewhere:** The `colors` and `fontFamily` keys
+**Values with dependencies elsewhere:** The `colors`, `borderRadius`,
+`boxShadow`, `transitionDuration`/`TimingFunction`, and `fontFamily` keys
 are directly tied to `globals.css` and `layout.tsx` respectively — see
 those files' notes for what breaks if they go out of sync.
 
@@ -1090,14 +1129,16 @@ list.
 - `npm run start` — serves the production build (run `build` first).
 - `npm run lint` — runs ESLint using the Next.js default config.
 
-**Dependencies:** `next` (`^15.5.27`), `react` and `react-dom` (`^18.3.1`),
-`lucide-react` (`^0.383.0`, the line-icon library used throughout
-`components/`), `simple-icons` (`^16.34.0`, brand-logo SVG paths used only by
-`FloatingIcons.tsx`), and `@vercel/analytics` (`^2.0.1`, mounted in
-`app/layout.tsx`). There is also an `overrides` block that forces `next`'s
-`postcss` to `^8.5.23`. **Dev dependencies:**
-`typescript`, type packages (`@types/*`), `tailwindcss`, `postcss`,
-`autoprefixer`, `eslint`, `eslint-config-next`.
+**Dependencies:** `next` (`^16.5.3`, lockfile resolves 16.5.3), `react` and
+`react-dom` (`^19.3.1`), `lucide-react` (`^0.553.0`, the line-icon library
+used throughout `components/`), `simple-icons` (`^16.34.0`, brand-logo SVG
+paths used only by `FloatingIcons.tsx`), `@vercel/analytics` (`^2.0.1`,
+mounted in `app/layout.tsx`), and the three `@fontsource-variable/*` packages
+loaded via `next/font/local`. There is also an `overrides` block that forces
+`next`'s `postcss` and `tailwindcss`'s `postcss-selector-parser` to patched
+versions. **Dev dependencies:** `typescript` (`^6.0.2`), type packages
+(`@types/*`), `tailwindcss` (`^3.4.19`), `postcss`, `autoprefixer`,
+`eslint` (`^10.17.0`), `eslint-config-next` (`^16.5.3`).
 
 **Safe to change:** Adding new dependencies for new features is normal and
 safe (`npm install <package>` updates this automatically). Bumping patch/
@@ -1189,7 +1230,7 @@ components/sections/*.tsx (one file per section, maps data → JSX)
   ↓  built from
 components/ui/*.tsx (shared Button/Card/Tag/SectionHeading/IconLink/etc.)
   ↓  styled by
-tailwind classes, resolving to → app/globals.css CSS variables
+tailwind classes, resolving to → app/globals.css design tokens
   ↓  composed in order by
 app/page.tsx
   ↓  wrapped by
@@ -1210,7 +1251,7 @@ components/sections/Projects.tsx    maps over the array
 components/ui/Card.tsx, Tag.tsx, StatusBadge.tsx, Reveal.tsx
 components/sections/ProjectIllustrations.tsx  (looked up by project.illustration)
   ↓  all styled via
-tailwind classes → app/globals.css --color-* variables
+tailwind classes → app/globals.css design tokens
 ```
 
 **The scroll-reveal animation, across three files:**
@@ -1235,9 +1276,9 @@ app/globals.css   ([data-reveal] / [data-reveal="visible"] CSS rules
 | Header nav links                                            | `data/site.ts`                                          | `navItems` |
 | Page `<title>` / meta description / share-preview text      | `data/site.ts` (name, title, description) + `app/layout.tsx` (title separator and structure) | `site.name`/`title`/`description`, `metadata` |
 | A project's title, description, tech list, GitHub link, status | `data/projects.ts`                                   | the matching project object |
-| Adding a 5th project (with a new illustration)                | `types/index.ts`, `ProjectIllustrations.tsx`, `data/projects.ts` | see "Be careful with" notes on each |
+| Adding a project (with a new illustration)                   | `types/index.ts`, `ProjectIllustrations.tsx`, `data/projects.ts` | see "Be careful with" notes on each |
 | Reordering/removing project cards                            | `data/projects.ts`                                     | array order |
-| A project card's illustration artwork                        | `components/sections/ProjectIllustrations.tsx`         | matching `*Illustration` function |
+| A project card's image                                        | replace the file in `public/images/projects/` + `components/sections/ProjectIllustrations.tsx` | `illustrationSrc` map / `showWhole` exception |
 | Skill categories or individual skills                         | `data/skills.ts`                                        | `skillCategories` |
 | "What I Can Build" card text                                  | `data/capabilities.ts`                                  | `capabilities` |
 | "What I Can Build" card icons                                 | `data/capabilities.ts`                                  | `icon` field (must be a valid `lucide-react` export name) |
@@ -1245,10 +1286,13 @@ app/globals.css   ([data-reveal] / [data-reveal="visible"] CSS rules
 | Contact section buttons/links, or which are primary/secondary | `data/contact.ts`                                        | `contactLinks` |
 | Activating LinkedIn once you have a profile | `data/contact.ts` **and** `components/sections/Footer.tsx` | contact: change `variant` + `href`; footer: remove `disabled`, set real `href` |
 | About section bio paragraphs                                    | `components/sections/About.tsx`                        | the two `<p>` tags (hardcoded here, not in `data/`) |
-| About section's abstract graphic                                | `components/sections/About.tsx`                        | `AbstractGraphic` function |
+| About section illustration                                      | `components/sections/About.tsx` + replace `public/images/about-graphic.png` | `<Image src="/images/about-graphic.png">` |
 | Footer content/links                                             | `components/sections/Footer.tsx` (structure) + `data/site.ts` (values) | — |
 | Hero photo                                                        | replace `public/images/moeid.png`, and/or `Hero.tsx`'s `src` | — |
-| Hero photo's grayscale/duotone filter                              | `components/sections/Hero.tsx`                        | the `[filter:...]` Tailwind class |
+| Hero portrait frame/radius/shadow                                 | `components/sections/Hero.tsx`                        | `rounded-feature`, `shadow-card`, `shape-smooth` |
+| Site-wide colors (background, accent colour, text, borders)          | `app/globals.css`                                       | the `--color-*` variables (and matching names in `tailwind.config.ts`) |
+| Shared radii / card shadows / motion durations                      | `app/globals.css` (values) + `tailwind.config.ts` (names) | `--radius-*`, `--shadow-*`, `--duration-*`, `--ease-standard` |
+| Squircle corner smoothing on/off for a component                    | the component's class list (`shape-smooth`)            | `.shape-smooth` in `app/globals.css` |
 | Site-wide colors (background, accent colour, text, borders)          | `app/globals.css`                                       | the `--color-*` variables |
 | Fonts                                                                | `app/layout.tsx` (which fonts load) + `tailwind.config.ts` (`fontFamily` mapping) | — |
 | Overall page width / how wide the content column is                 | `tailwind.config.ts`                                    | `maxWidth.content` |
@@ -1286,11 +1330,9 @@ missing content) — double-check these visually after editing:**
   invalid lucide-react name renders no icon, no warning.
 - `data/contact.ts`'s `variant` field — a typo'd value means that link
   just doesn't appear anywhere on the page.
-- SVG `d` (path) attributes in `ProjectIllustrations.tsx` or `About.tsx`'s
-  `AbstractGraphic` — malformed path data renders a blank/broken shape,
-  not an error.
-- `Hero.tsx`'s `<Image src="/images/moeid.png">` — a missing/renamed file
-  in `public/images/` 404s in the browser, not at build time.
+- `ProjectIllustrations.tsx`'s `illustrationSrc` paths and
+  `Hero.tsx`/`About.tsx` image `src` paths — a missing/renamed image in
+  `public/images/` 404s in the browser, not at build time.
 
 **Files with a "hidden" cross-file dependency that's easy to break by
 renaming something:**
@@ -1301,9 +1343,9 @@ renaming something:**
   Hero's "View Projects"/"Get in Touch" button `href`s, which point at
   `#projects`/`#contact` directly) — a renamed section ID silently breaks
   that specific nav link (it'll just stop scrolling anywhere).
-- `app/globals.css`'s `--color-*` variable **names** ↔ `tailwind.config.ts`'s
-  `colors` block ↔ inline `var(--color-accent)` references in the two SVG
-  illustration files — all three must stay in sync by name.
+- `app/globals.css`'s `--color-*`, `--radius-*`, `--shadow-*`, and motion
+  variable names ↔ `tailwind.config.ts`'s theme aliases — both must stay in
+  sync by name.
 
 **Don't hand-edit:** `package-lock.json`, `next-env.d.ts`, and (once
 created locally) the `.next/` and `node_modules/` folders — see the
@@ -1311,15 +1353,15 @@ created locally) the `.next/` and `node_modules/` folders — see the
 
 ---
 
-## Known Drift and Open Items (as of 2026-12-03)
+## Known Drift and Open Items (as of 2026-12-25)
 
 1. **Docs consolidated:** all planning and decision notes now live in `docs/PROJECT_CONTEXT.md`. This file is the code map only.
-2. **Contact layout** is simpler than the original spec: all buttons look primary, LinkedIn is a soft red "(currently unavailable)" button. Footer LinkedIn is hard coded and reads the same.
+2. **Warm Precision contact layout:** Contact is a bordered closing panel with primary (Email/Telegram) and secondary (WhatsApp/GitHub) button hierarchy; unavailable LinkedIn is a neutral non-interactive span in Contact and Footer. Footer LinkedIn remains hard-coded.
 3. **Page title separator:** the title template uses two plain spaces (no em dash by design). Optional: add a pipe, colon or hyphen in `title`, `openGraph.title`, `twitter.title` in `app/layout.tsx`.
 4. **Skills:** six categories on the site. "Digital Logic / FPGA (Quartus II, basic)" is intentionally not shown unless added later.
 5. **`data/site.ts`:** the `// TODO: replace placeholder...` comment above `socialLinks` is stale and can be deleted. The WhatsApp number is public on purpose (via `wa.me`).
-6. **Hero pill** reads "Available for work" (hard coded in `Hero.tsx`).
-7. **Unused code and config:** the `FloatingIcons` import in `Hero.tsx` (if still present), `dot-grid` and `fade-up` in `tailwind.config.ts`, `moeid-placeholder.svg`, `site.university`, and the SVG favicon path comments.
+6. **Hero pill** reads "Available for work" (hard coded in `Hero.tsx`) with a static accent dot (no ping animation).
+7. **Unused code and config:** `dot-grid` and `fade-up` in `tailwind.config.ts`, `moeid-placeholder.svg`, `site.university`, and the SVG favicon path comments.
 8. **OG image:** `public/images/og-image.png` is still a placeholder.
-9. **Security:** keep `next` on a patched 15.5.x release (15.5.29 or newer). `eslint-config-next` should be kept on the same major as `next`.
+9. **Dependencies:** current baseline is `next` 16.5.3, React 19.3.1, Tailwind 3.4.19. Keep `eslint-config-next` on the same major as `next` and re-run `npm run lint` and `npm run build` after upgrades.
 10. **Site URL:** `site.url` points at the Vercel address. Update it if a custom domain is added.

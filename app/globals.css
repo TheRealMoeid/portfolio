@@ -13,9 +13,38 @@
   --color-accent: #d97706;
   --color-accent-dim: #42280f;
 
+  /* Interaction and elevation additions */
+  --color-surface-raised: #1c1c22;
+  --color-border-strong: #34343c;
+  --color-subtle: #86868c;
+  --color-accent-hover: #e0820a;
+  --color-accent-pressed: #c66e08;
+
   /* Gradients */
   --gradient-accent: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
   --gradient-subtle: linear-gradient(135deg, #18181d 0%, #27272d 100%);
+
+  /* Corner-radius scale */
+  --radius-media: 0.75rem;
+  --radius-control: 0.75rem;
+  --radius-card: 1.25rem;
+  --radius-feature: 1.5rem;
+
+  /* Elevation */
+  --shadow-card:
+    2px 4px 12px rgb(0 0 0 / 0.08),
+    0 1px 2px rgb(0 0 0 / 0.24),
+    inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --shadow-card-hover:
+    2px 4px 12px rgb(0 0 0 / 0.16),
+    0 2px 6px rgb(0 0 0 / 0.30),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 140ms;
+  --duration-base: 180ms;
+  --duration-slow: 280ms;
 }
 
 * {
@@ -44,7 +73,6 @@ button:focus-visible,
 [tabindex]:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
-  border-radius: 2px;
 }
 
 /* Scroll-reveal utility, driven by the useInView hook toggling data-visible */
@@ -72,9 +100,7 @@ button:focus-visible,
 }
 
 @supports (corner-shape: squircle) {
-  *,
-  *::before,
-  *::after {
+  .shape-smooth {
     corner-shape: squircle;
   }
 }

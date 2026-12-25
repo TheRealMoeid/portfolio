@@ -10,7 +10,7 @@ Principles: honest (no inflated seniority or results), concrete, evidence over c
 
 ## 2. Stack
 
-Next.js (App Router, `^15.5.x`), React 18, TypeScript, Tailwind CSS 3, `lucide-react` icons, `simple-icons` (floating decorative icons only), `@vercel/analytics`. Fonts self-hosted via `next/font/local`: Space Grotesk (display), Inter (body), JetBrains Mono (index numbers, tags). No animation library: a small `useInView` hook plus CSS gives the fade up reveal. Data driven: content lives in typed files in `data/`, rendered by section components. Deployed on Vercel.
+Next.js (App Router, `^16.5.3`; lockfile resolves 16.5.3), React 19.3.1, TypeScript 6.0.2, Tailwind CSS 3.4.19, `lucide-react` icons, `simple-icons` (floating decorative icons only), `@vercel/analytics`. Fonts self-hosted via `next/font/local`: Space Grotesk (display), Inter (body), JetBrains Mono (index numbers, tags). No animation library: a small `useInView` hook plus CSS gives the fade up reveal. Data driven: content lives in typed files in `data/`, rendered by section components. Deployed on Vercel.
 
 ## 3. Content rules
 
@@ -26,7 +26,7 @@ Header (sticky, MG wordmark, nav, Get in Touch), Hero, Selected Projects (01), S
 
 ## 5. Visual style
 
-Dark theme (near black background, off white text), one accent colour (amber `#d97706`, set in `globals.css`), thin 1px borders, small radii, small 2px hover lift on cards and buttons, squircle corners (`corner-shape` in `globals.css`), monospace section index numbers, restrained and editorial. No glassmorphism, no neon. Hero has the only real photo of the owner; About uses an illustration; each project card has a top image.
+Dark editorial theme (Warm Precision): near-black background, off-white text, amber `#d97706` accent, thin 1px borders, and restrained surface/border interaction tokens defined in `globals.css` and mapped in `tailwind.config.ts`. Shared scale: media/control radius 0.75rem, card radius 1.25rem, feature radius 1.5rem, full-round pills; card rest/hover shadows with a contact shadow and subtle rim highlight; motion 140/180/280ms on `cubic-bezier(0.2, 0, 0, 1)`. Corner smoothing is opt-in progressive enhancement via `.shape-smooth`; `corner-shape: squircle` is applied only under `@supports`, while standard `border-radius` remains the cross-browser fallback. Project cards are interactive (`Card interactive`) with hover/focus-within border, surface, and shadow feedback plus a hover-only motion-safe 2px lift; capability cards stay static. Contact is a bordered closing panel with primary/secondary buttons and a neutral unavailable LinkedIn link. Monospace section index numbers, no glassmorphism, no neon, no bento layout, no animation library. Hero has the only real photo of the owner; About uses an illustration; each project card has an inset 16:9 media plate and project cards show status, title, description, tags, then a GitHub action link.
 
 ## 6. Final copy
 
@@ -55,7 +55,7 @@ Dark theme (near black background, off white text), one accent colour (amber `#d
 
 - v1 built and live on Vercel.
 - Open: OG image (`og-image.png`, 1200x630) is missing or a placeholder and is referenced by `app/layout.tsx`, optional title separator, LinkedIn profile, custom domain, stale `TODO` comment in `data/site.ts`, pharmacy card image may want a dark style illustration.
-- Security: Dependabot alerts on `next` are resolved by upgrading to 15.5.29 or newer.
+- Dependency baseline: Next.js 16.5.3, React 19.3.1, Tailwind CSS 3.4.19. Keep `eslint-config-next` on the same major as `next` and re-run `npm run lint` and `npm run build` after upgrades.
 
 ## 9. Working rules for any AI helper
 

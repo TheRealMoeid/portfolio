@@ -1,6 +1,9 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   content: [
     "./app/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",
@@ -10,11 +13,34 @@ const config: Config = {
       colors: {
         background: "var(--color-background)",
         surface: "var(--color-surface)",
+        "surface-raised": "var(--color-surface-raised)",
         foreground: "var(--color-foreground)",
         muted: "var(--color-muted)",
+        subtle: "var(--color-subtle)",
         border: "var(--color-border)",
+        "border-strong": "var(--color-border-strong)",
         accent: "var(--color-accent)",
         "accent-dim": "var(--color-accent-dim)",
+        "accent-hover": "var(--color-accent-hover)",
+        "accent-pressed": "var(--color-accent-pressed)",
+      },
+      borderRadius: {
+        media: "var(--radius-media)",
+        control: "var(--radius-control)",
+        card: "var(--radius-card)",
+        feature: "var(--radius-feature)",
+      },
+      boxShadow: {
+        card: "var(--shadow-card)",
+        "card-hover": "var(--shadow-card-hover)",
+      },
+      transitionDuration: {
+        fast: "var(--duration-fast)",
+        base: "var(--duration-base)",
+        slow: "var(--duration-slow)",
+      },
+      transitionTimingFunction: {
+        standard: "var(--ease-standard)",
       },
       fontFamily: {
         display: ["var(--font-display)"],
