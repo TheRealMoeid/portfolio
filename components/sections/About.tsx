@@ -10,7 +10,7 @@ export function About() {
         <SectionHeading index="04" title="About" />
       </Reveal>
 
-      <div className="grid gap-12 md:grid-cols-2 md:items-center">
+      <div className="grid gap-12 md:grid-cols-2 md:items-center md:gap-8">
         <Reveal>
           <div className="space-y-5 text-pretty leading-relaxed text-muted">
             <p>
@@ -32,13 +32,13 @@ export function About() {
         </Reveal>
 
         <Reveal delay={100}>
-          <div className="relative mx-auto aspect-[4/3] w-full max-w-md overflow-hidden rounded-card shape-smooth border border-border bg-surface p-2">
+          <div className="relative mx-auto aspect-[4/3] w-full max-w-md overflow-hidden rounded-card shape-smooth border border-border bg-surface p-2 md:mr-0 md:ml-auto">
             <div className="relative h-full w-full overflow-hidden rounded-media shape-smooth border border-border">
               <Image
                 src="/images/about-graphic.png"
                 alt="Illustration of a minimal developer workspace"
                 fill
-                sizes="(min-width: 768px) 448px, 90vw"
+                sizes="(min-width: 1037px) 476px, (min-width: 768px) calc((100vw - 85px) / 2), (min-width: 527px) 476px, calc(100vw - 51px)"
                 className="object-cover"
               />
             </div>

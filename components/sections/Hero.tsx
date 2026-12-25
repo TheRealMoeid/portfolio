@@ -7,9 +7,9 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="mx-auto flex max-w-content flex-col items-center gap-16 px-6 pb-24 pt-32 md:flex-row md:items-start md:pt-40 lg:gap-20"
+      className="mx-auto grid max-w-content grid-cols-1 justify-items-center gap-16 px-6 pb-24 pt-32 md:grid-cols-2 md:items-start md:justify-items-stretch md:gap-8 md:pt-40"
     >
-      <Reveal className="flex-1">
+      <Reveal>
         <div className="space-y-6">
           <div>
             <h1 className="text-balance font-display text-[clamp(52px,2.286vw_+_43.086px,76px)] font-bold leading-none tracking-tight text-foreground">
@@ -39,11 +39,8 @@ export function Hero() {
         </div>
       </Reveal>
 
-      <Reveal
-        className="flex shrink-0 items-center justify-center md:flex-1"
-        delay={120}
-      >
-        <div className="relative h-56 w-56 sm:h-72 sm:w-72 md:h-96 md:w-96">
+      <Reveal delay={120}>
+        <div className="relative mx-auto h-56 w-56 sm:h-72 sm:w-72 md:mr-0 md:ml-auto md:aspect-square md:h-auto md:w-full md:max-w-[24rem]">
           <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-accent/20 to-transparent blur-3xl" />
           <div className="relative h-full w-full overflow-hidden rounded-feature shape-smooth border border-border bg-surface shadow-card">
             <div className="absolute inset-0 bg-gradient-to-br from-accent/10 to-transparent" />
@@ -51,7 +48,7 @@ export function Hero() {
               src="/images/moeid.png"
               alt={`Portrait of ${site.name}`}
               fill
-              sizes="512px"
+              sizes="(min-width: 901px) 408px, (min-width: 768px) calc((100vw - 85px) / 2), (min-width: 640px) 306px, 238px"
               className="object-cover"
               priority
             />
