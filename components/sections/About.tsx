@@ -25,7 +25,7 @@ export function About() {
               projects, focusing on writing reliable, maintainable software
               and preparing for professional development work.
             </p>
-            <p className="font-mono text-xs text-subtle">
+            <p className="font-mono text-[13px] leading-[1rem] text-subtle">
               {site.location}, {site.age} years old
             </p>
           </div>

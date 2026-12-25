@@ -30,11 +30,11 @@ type ButtonDisabledProps = ButtonBaseProps & {
 export type ButtonProps = ButtonLinkProps | ButtonDisabledProps;
 
 const baseClasses =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control shape-smooth font-medium transition-[transform,background-color,border-color,color] duration-base ease-standard active:translate-y-0";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control shape-smooth text-[16px] font-medium leading-[1.25rem] transition-[transform,background-color,border-color,color] duration-base ease-standard active:translate-y-0";
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "min-h-9 px-4 text-sm",
-  md: "min-h-11 px-5 text-sm",
+  sm: "min-h-9 px-4",
+  md: "min-h-11 px-5",
 };
 
 const variantClasses: Record<ButtonVariant, string> = {

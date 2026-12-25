@@ -11,11 +11,7 @@ export function Projects() {
   return (
     <section id="projects" className="mx-auto max-w-content px-6 py-32">
       <Reveal>
-        <SectionHeading
-          index="01"
-          title="Selected Projects"
-          description="A selection of projects I've built, from Telegram bots and web backends to AI-powered tools and embedded systems."
-        />
+        <SectionHeading index="01" title="Selected Projects" />
       </Reveal>
 
       <div className="grid gap-8 sm:grid-cols-2">
@@ -39,7 +35,7 @@ export function Projects() {
                   {project.title}
                 </h3>
 
-                <p className="mt-3 flex-1 text-pretty text-sm leading-relaxed text-muted">
+                <p className="mt-3 flex-1 text-pretty text-[16px] leading-relaxed text-muted sm:text-[17px]">
                   {project.description}
                 </p>
 

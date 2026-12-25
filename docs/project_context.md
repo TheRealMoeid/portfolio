@@ -10,7 +10,7 @@ Principles: honest (no inflated seniority or results), concrete, evidence over c
 
 ## 2. Stack
 
-Next.js (App Router, `^16.5.3`; lockfile resolves 16.5.3), React 19.3.1, TypeScript 6.0.2, Tailwind CSS 3.4.19, `lucide-react` icons, `simple-icons` (floating decorative icons only), `@vercel/analytics`. Fonts self-hosted via `next/font/local`: Space Grotesk (display), Inter (body), JetBrains Mono (index numbers, tags). No animation library: a small `useInView` hook plus CSS gives the fade up reveal. Data driven: content lives in typed files in `data/`, rendered by section components. Deployed on Vercel.
+Next.js (App Router, `^16.5.3`; lockfile resolves 16.5.3), React 19.3.1, TypeScript 6.0.2, Tailwind CSS 3.4.19, `lucide-react` icons, `simple-icons` (floating decorative icons only), `@vercel/analytics`. Fonts self-hosted via `next/font/local` with Option A roles: Space Grotesk (headings), Inter (body and UI), JetBrains Mono (technical metadata: location, section indexes, tags, status badges, copyright). No animation library: a small `useInView` hook plus CSS gives the fade up reveal. Data driven: content lives in typed files in `data/`, rendered by section components. Deployed on Vercel.
 
 ## 3. Content rules
 
@@ -26,19 +26,19 @@ Header (sticky, MG wordmark, nav, Get in Touch), Hero, Selected Projects (01), S
 
 ## 5. Visual style
 
-Dark editorial theme (Warm Precision): near-black background, off-white text, amber `#d97706` accent, thin 1px borders, and restrained surface/border interaction tokens defined in `globals.css` and mapped in `tailwind.config.ts`. Shared scale: media/control radius 0.75rem, card radius 1.25rem, feature radius 1.5rem, full-round pills; card rest/hover shadows with a contact shadow and subtle rim highlight; motion 140/180/280ms on `cubic-bezier(0.2, 0, 0, 1)`. Corner smoothing is opt-in progressive enhancement via `.shape-smooth`; `corner-shape: squircle` is applied only under `@supports`, while standard `border-radius` remains the cross-browser fallback. Project cards are interactive (`Card interactive`) with hover/focus-within border, surface, and shadow feedback plus a hover-only motion-safe 2px lift; capability cards stay static. Contact is a bordered closing panel with primary/secondary buttons and a neutral unavailable LinkedIn link. Monospace section index numbers, no glassmorphism, no neon, no bento layout, no animation library. Hero has the only real photo of the owner; About uses an illustration; each project card has an inset 16:9 media plate and project cards show status, title, description, tags, then a GitHub action link.
+Dark editorial theme (Warm Precision): near-black background, off-white text, amber `#d97706` accent, thin 1px borders, and restrained surface/border interaction tokens defined in `globals.css` and mapped in `tailwind.config.ts`. Shared scale: media/control radius 0.75rem, card radius 1.25rem, feature radius 1.5rem, full-round pills; card rest/hover shadows with a contact shadow and subtle rim highlight; motion 140/180/280ms on `cubic-bezier(0.2, 0, 0, 1)`. Corner smoothing is opt-in progressive enhancement via `.shape-smooth`; `corner-shape: squircle` is applied only under `@supports`, while standard `border-radius` remains the cross-browser fallback. Project cards are interactive (`Card interactive`) with hover/focus-within border, surface, and shadow feedback plus a hover-only motion-safe 2px lift; capability cards stay static. Contact is a compact bordered closing panel (`max-w-lg`) with Email as the full-width primary button and Telegram/WhatsApp as secondary buttons in a responsive row. Typography baseline (Option A): hero name 52–76px, hero title 24–28px, hero description 18–19px, section headings 32–40px, project descriptions 16–17px, general body 17px (18px at 1024px+), buttons 16px, tags and technical metadata 13–14px. Monospace section index numbers, no glassmorphism, no neon, no bento layout, no animation library. Hero has the only real photo of the owner; About uses an illustration; each project card has an inset 16:9 media plate and project cards show status, title, description, tags, then a GitHub action link.
 
 ## 6. Final copy
 
-**Hero:** Moeid Ghiady, "Software Developer & Computer Engineering Student". Tagline: "I build practical software, automation tools, Telegram applications, and AI-powered solutions." Buttons: View Projects, Get in Touch. Pill: "Available for work".
+**Hero:** Moeid Ghiady, "Product Engineer". Description: "I build software around real problems, from intelligent assistants and automated workflows to the backend systems that bring them together." Location: "Gorgan, Iran." Buttons: View Projects, Get in Touch. No availability pill and no Hero social/contact row.
 
 **About:** first person text in `About.tsx` (owner's own wording, authoritative).
 
-**Skills (`data/skills.ts`):** Programming (Python, C, C++); Backend / APIs (includes Django); AI; Databases / Data (marked "Still developing"); Infrastructure / Tools; Embedded. Dropped for lack of evidence: FSM/RBAC style jargon, networking protocol specifics. Digital Logic / FPGA (Quartus II, basic) is optional, not on the site.
+**Skills (`data/skills.ts`):** Programming (Python, C, C++); Backend / APIs (includes Django); AI; Databases / Data (optional note field is currently unset); Infrastructure / Tools; Embedded. Dropped for lack of evidence: FSM/RBAC style jargon, networking protocol specifics. Digital Logic / FPGA (Quartus II, basic) is optional, not on the site.
 
-**Capabilities (`data/capabilities.ts`):** Telegram Bot Development, AI-Powered Applications, Backend & Business Logic, Database-Backed Systems, Automation Tools, plus one quiet closing line about embedded and STM32 work.
+**Capabilities (`data/capabilities.ts`):** Telegram Bot Development, AI-Powered Applications, Backend & Business Logic, Database-Backed Systems, Automation Tools. No closing embedded/STM32 line.
 
-**Contact:** Email and Telegram (primary), WhatsApp and GitHub (secondary), LinkedIn shown as unavailable until a profile exists. Footer: name, copyright, Email, GitHub, LinkedIn placeholder.
+**Contact:** Email (primary, full-width), Telegram and WhatsApp (secondary, side by side at 390px+ and stacked at 320px). Footer: name, copyright, Email, GitHub. GitHub stays in Footer and project cards, not Contact; LinkedIn is not shown anywhere.
 
 ## 7. Projects
 
@@ -54,7 +54,7 @@ Dark editorial theme (Warm Precision): near-black background, off-white text, am
 ## 8. Status and open items
 
 - v1 built and live on Vercel.
-- Open: OG image (`og-image.png`, 1200x630) is missing or a placeholder and is referenced by `app/layout.tsx`, optional title separator, LinkedIn profile, custom domain, stale `TODO` comment in `data/site.ts`, pharmacy card image may want a dark style illustration.
+- Open: OG image (`og-image.png`, 1200x630) is missing or a placeholder and is referenced by `app/layout.tsx`, optional title separator, custom domain, pharmacy card image may want a dark style illustration.
 - Dependency baseline: Next.js 16.5.3, React 19.3.1, Tailwind CSS 3.4.19. Keep `eslint-config-next` on the same major as `next` and re-run `npm run lint` and `npm run build` after upgrades.
 
 ## 9. Working rules for any AI helper

@@ -1,7 +1,6 @@
 import { contactLinks } from "@/data/contact";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Button } from "@/components/ui/Button";
-import { IconLink } from "@/components/ui/IconLink";
 import { Reveal } from "@/components/ui/Reveal";
 
 export function Contact() {
@@ -9,62 +8,44 @@ export function Contact() {
   const secondary = contactLinks.filter(
     (link) => link.variant === "secondary"
   );
-  const disabled = contactLinks.filter((link) => link.variant === "disabled");
 
   return (
     <section id="contact" className="mx-auto max-w-content px-6 py-24">
       <Reveal>
         <SectionHeading
           title="Contact"
-          description="Reach out through whichever channel is easiest for you."
+          description="Have a project or opportunity in mind? Let's talk."
           align="center"
         />
       </Reveal>
 
       <Reveal delay={100}>
-        <div className="mx-auto max-w-2xl rounded-card shape-smooth border border-border bg-surface p-6 shadow-card sm:p-8">
-          <div className="grid gap-3 sm:flex sm:flex-wrap sm:justify-center">
+        <div className="mx-auto max-w-lg rounded-card shape-smooth border border-border bg-surface p-5 shadow-card sm:p-6">
+          <div className="flex flex-col gap-3">
             {primary.map((link) => (
               <Button
                 key={link.label}
                 href={link.href}
                 variant="primary"
-                className="w-full sm:w-auto"
+                className="w-full"
               >
                 {link.label}
               </Button>
             ))}
-          </div>
 
-          <div className="my-6 h-px bg-border" aria-hidden="true" />
-
-          <div className="grid gap-3 sm:flex sm:flex-wrap sm:justify-center">
-            {secondary.map((link) => (
-              <Button
-                key={link.label}
-                href={link.href}
-                variant="secondary"
-                className="w-full sm:w-auto"
-              >
-                {link.label}
-              </Button>
-            ))}
-          </div>
-
-          {disabled.length > 0 && (
-            <div className="mt-6 flex justify-center">
-              {disabled.map((link) => (
-                <IconLink
+            <div className="flex flex-wrap gap-3">
+              {secondary.map((link) => (
+                <Button
                   key={link.label}
                   href={link.href}
-                  icon={link.icon}
-                  label={link.label}
-                  disabled
-                  className="justify-center"
-                />
+                  variant="secondary"
+                  className="grow basis-32"
+                >
+                  {link.label}
+                </Button>
               ))}
             </div>
-          )}
+          </div>
         </div>
       </Reveal>
     </section>

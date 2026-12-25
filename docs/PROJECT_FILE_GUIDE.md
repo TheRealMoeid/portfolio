@@ -50,7 +50,7 @@ portfolio/
 ├── app/
 │   ├── layout.tsx          # Root HTML shell, fonts, <head> metadata, Vercel Analytics
 │   ├── page.tsx             # Composes all sections in order
-│   ├── globals.css          # Theme colors, radius/shadow/motion tokens, base styles, reveal CSS, squircle enhancement
+│   ├── globals.css          # Theme colors, radius/shadow/motion tokens, body 17/18px baseline, reveal CSS, squircle enhancement
 │   └── icon.svg             # Favicon (Next.js file convention): "MG" monogram
 ├── components/
 │   ├── sections/             # One file per page section
@@ -99,7 +99,7 @@ portfolio/
 ├── .gitignore                  # node_modules, .next, next-env.d.ts, docs/moeid-portfolio.zip, etc.
 ├── package-lock.json           # Exact locked dependency versions (generated)
 ├── next-env.d.ts                # Next.js TypeScript ambient types (generated)
-└── README.md                    # Setup instructions + outstanding TODOs
+└── README.md                    # Setup instructions, typography/contact notes, outstanding items
 ```
 
 ---
@@ -220,7 +220,8 @@ progressive corner smoothing, and accessibility affordances.
   106.25% on `html` (17px instead of the browser default 16px, so every
   `rem`-based Tailwind size scales up slightly), smooth-scrolling behavior,
   and `scroll-padding-top` (so anchor-jump navigation doesn't tuck content
-  under the fixed header).
+  under the fixed header). `body` is set to 17px for general body copy and
+  raised to 18px at `min-width: 1024px` (the Option A body baseline).
 - Defines `::selection` (text-selection highlight) and visible keyboard focus
   outlines (`:focus-visible`) — an accessibility requirement from the original
   project brief.
@@ -280,6 +281,8 @@ wrong.
 - `Project.illustration` is likewise a closed union: `"shopmate" |
   "vpnvend" | "mediabot" | "firesystem" | "squarebaby" | "pharmacy"`. This
   must match a key in `ProjectIllustrations.tsx`'s `illustrationSrc`.
+- `ContactLink.variant` is the closed union `"primary" | "secondary"`; the
+  old disabled LinkedIn variant is gone.
 
 **Dependencies / Related files:** Imported by every file in `data/`, by
 `StatusBadge.tsx`, and by `ProjectIllustrations.tsx`.
@@ -314,17 +317,14 @@ location, the header nav items, and every outbound social/contact URL.
 - `navItems`: the four links in the header nav (`Projects`, `Skills`,
   `About`, `Contact`), each an anchor (`#id`) into the page.
 - `socialLinks`: `github`, `email` (as a `mailto:` link), `telegram`,
-  `whatsapp` (a `wa.me` link). Both now hold filled-in, real-looking values,
-  but the original `// TODO: replace placeholder email/WhatsApp values...`
-  comment is still above the object. Confirm they are the public ones you
-  want, then delete the comment. Note that a `wa.me` link necessarily
-  contains the phone number (see Known Drift item 10).
+  `whatsapp` (a `wa.me` link). All four hold real values. Note that a `wa.me`
+  link necessarily contains the phone number (see Known Drift item 10).
 
 **Dependencies / Related files:** Imported by `app/layout.tsx` (metadata),
-`Header.tsx` (wordmark + nav), `Hero.tsx` (name, title, tagline, location,
-social icon row), `About.tsx` (location/age line), `Footer.tsx` (email/
-GitHub icons), and indirectly by `data/contact.ts` (which imports
-`socialLinks` to build the Contact section's link list).
+`Header.tsx` (wordmark + nav), `Hero.tsx` (name, title, tagline, location),
+`About.tsx` (location/age line), `Footer.tsx` (email/GitHub icons), and
+indirectly by `data/contact.ts` (which imports `socialLinks` to build the
+Contact section's link list).
 
 **Safe to modify:** **This is the first file to edit for most content
 changes** — your name, tagline, location, age, and all outbound links live
@@ -334,14 +334,13 @@ here as plain strings. Adding/reordering `navItems` is safe as long as the
 **Be careful with:** `url` must stay a valid absolute URL (used in
 `new URL(site.url)` in `layout.tsx` — an invalid value throws at build
 time). If you rename a key in `socialLinks` (e.g. `whatsapp` →
-`whatsappUrl`), you must also update `data/contact.ts` and `Hero.tsx`,
-which both reference `socialLinks.whatsapp`/`socialLinks.github`/etc. by
-name.
+`whatsappUrl`), you must also update `data/contact.ts` and `Footer.tsx`,
+which reference `socialLinks.whatsapp`/`socialLinks.github`/etc. by name.
 
 **What can break:** A malformed `url` breaks the entire build (not just a
-visual issue). A broken/missing key that another file destructures (e.g.
-deleting `socialLinks.telegram` while `Hero.tsx` still references it) will
-throw a runtime error.
+visual issue). A broken/missing key that another file references (e.g.
+deleting `socialLinks.telegram` while `data/contact.ts` still references it)
+will throw a runtime error.
 
 ---
 
@@ -361,10 +360,9 @@ throw a runtime error.
 Skills section.
 
 **Responsibilities:** Exports `skillCategories: SkillCategory[]` — each
-entry has a `category` name, an optional `note` (currently only
-"Databases / Data" uses this, showing "Still developing" next to the
-heading), and a `skills: string[]` array rendered as individual `Tag`
-chips.
+entry has a `category` name, an optional `note` (supported in the UI but
+currently unset in the data), and a `skills: string[]` array rendered as
+individual `Tag` chips.
 
 **Dependencies / Related files:** Rendered by `components/sections/
 Skills.tsx`.
@@ -384,11 +382,10 @@ closed union or cross-file reference for skill categories.
 
 ### `data/capabilities.ts`
 
-**Purpose:** The five "What I Can Build" cards, plus the quieter closing
-line about embedded/hardware work.
+**Purpose:** The five "What I Can Build" cards.
 
 **Responsibilities:** Exports `capabilities: Capability[]` (`title`,
-`description`, `icon`) and a separate `embeddedNote` string.
+`description`, `icon`). There is no closing embedded/hardware line.
 
 **Important components:** `icon` must be a valid **exported component name
 from the `lucide-react` icon library** (e.g. `"Send"`, `"Sparkles"`,
@@ -398,8 +395,8 @@ in `Capabilities.tsx`.
 **Dependencies / Related files:** Rendered by `components/sections/
 Capabilities.tsx`.
 
-**Safe to modify:** Editing `title`/`description` text, reordering cards,
-and editing `embeddedNote` are all safe.
+**Safe to modify:** Editing `title`/`description` text and reordering cards
+are both safe.
 
 **Be careful with:** If you change an `icon` value, it must exactly match
 an export name from `lucide-react` (case-sensitive, e.g. `"Send"` not
@@ -420,26 +417,24 @@ visually after changing an icon name, since nothing will warn you.
 **Purpose:** The list of links shown in the Contact section.
 
 **Responsibilities:** Exports `contactLinks: ContactLink[]`, each with
-`label`, `href`, `icon` (a lucide-react name), and `variant` (`"primary" |
-"secondary" | "disabled"`). Email and Telegram are `"primary"`, WhatsApp and
-GitHub are `"secondary"`, LinkedIn is `"disabled"`.
+`label`, `href`, `icon` (a lucide-react name, kept in the data shape but not
+currently rendered), and `variant` (`"primary" | "secondary"`). Email is
+`"primary"`; Telegram and WhatsApp are `"secondary"`. GitHub and LinkedIn are
+not Contact links.
 
-**Important:** `Contact.tsx` splits links by `variant` into primary
-(Email/Telegram), secondary (WhatsApp/GitHub), and disabled (LinkedIn), so the
-`icon` field is used for the disabled `IconLink`. Primary and secondary links
-render as `Button`s with different visual hierarchy.
+**Important:** `Contact.tsx` splits links by `variant` into primary (Email)
+and secondary (Telegram/WhatsApp). Both render as `Button`s with different
+visual hierarchy: Email is a full-width primary button, and the secondary links
+sit in a responsive row.
 
 **Dependencies / Related files:** Imports `socialLinks` from `data/site.ts` for
-most `href` values (LinkedIn's `href` is the placeholder `"#"`). Rendered by
-`components/sections/Contact.tsx`.
+the `href` values. Rendered by `components/sections/Contact.tsx`.
 
-**Safe to modify:** Reordering, relabeling, or changing which link is primary
-vs. secondary. To activate LinkedIn, change its `variant` to `"secondary"` (or
-`"primary"`) and set a real `href`. **Also edit `Footer.tsx`**, where LinkedIn
-is hard-coded as a disabled link and does not read from this file.
+**Safe to modify:** Reordering, relabeling, adding/removing links, or changing
+which link is primary vs. secondary.
 
-**Be careful with:** `Contact.tsx` expects `variant` to be exactly one of the
-three strings. Anything else means that link silently disappears.
+**Be careful with:** `Contact.tsx` expects `variant` to be exactly `"primary"`
+or `"secondary"`. Anything else means that link silently disappears.
 
 **What can break:** A typo'd `variant` (e.g. `"Primary"`) removes the link from
 the page with no error.
@@ -524,20 +519,22 @@ filled accent background with dark `text-background`, `accent-hover` on hover,
 `accent-pressed` on active) and `"secondary"` (transparent with a border,
 raising the surface and border contrast on hover/active). It also accepts a
 `"disabled"` variant with no `href`, which renders a non-interactive `<span>`
-with `aria-disabled="true"` instead of an anchor. Sizes are `"sm"` (header
-desktop CTA, min-height 2.25rem / ~38.3px) and `"md"` (default, touch/target
-min-height 2.75rem / 46.8px). The base uses `rounded-control` + `shape-smooth`
-and global focus-visible outlines. Hover lift (`-translate-y-px`) is
-`motion-safe:` and hover-gated, so color feedback remains under reduced motion.
+with `aria-disabled="true"` instead of an anchor (available in the primitive
+but not currently used by Contact). Base typography is 16px with 1.25rem line
+height. Sizes are `"sm"` (header desktop CTA, min-height 2.25rem / ~38.3px)
+and `"md"` (default, touch/target min-height 2.75rem / 46.8px). The base uses
+`rounded-control` + `shape-smooth` and global focus-visible outlines. Hover
+lift (`-translate-y-px`) is `motion-safe:` and hover-gated, so color feedback
+remains under reduced motion.
 
 **Dependencies / Related files:** Uses `cn()` from `lib/utils.ts`. Used by
 `Header.tsx` ("Get in Touch", sizes `sm` desktop / `md` mobile menu),
 `Hero.tsx` ("View Projects" primary, "Get in Touch" secondary, size `md`), and
-`Contact.tsx` (primary Email/Telegram, secondary WhatsApp/GitHub, size `md`).
+`Contact.tsx` (primary Email, secondary Telegram/WhatsApp, size `md`).
 
 **Safe to modify:** Visual tweaks (padding, radius, hover transition) are safe
 and apply everywhere at once. If adding or changing a variant, update the
-`ButtonVariant` union and `variantClasses` map. Keep the disabled variant as a
+`ButtonVariant` union and `variantClasses` map. Keep any disabled variant as a
 `<span>` so it is not keyboard-focusable or announced as a link.
 
 **Be careful with:** Since enabled buttons always render an `<a>`, don't pass
@@ -588,7 +585,8 @@ react.
 (Projects) and skill names (Skills).
 
 **Responsibilities:** A `<span>` styled as a rounded, bordered, monospace-
-text pill with `whitespace-nowrap` so short labels stay on one line.
+text pill (JetBrains Mono, 13px / 1rem line height) with `whitespace-nowrap`
+so short labels stay on one line.
 
 **Dependencies / Related files:** Used by `Projects.tsx` (one per item in
 `project.tech`) and `Skills.tsx` (one per item in `category.skills`).
@@ -606,10 +604,11 @@ identically.
 progress", "Completed", etc.).
 
 **Responsibilities:** Maps a `Project["status"]` value to a dot color via
-the `dotColor` record, then renders a colored dot + the status text.
-Current mapping: `Completed` and `In progress` use the accent dot,
-`Actively in development` uses a green dot (`bg-green-500`), and
-`Local demo available` uses the muted gray dot.
+the `dotColor` record, then renders a colored dot + the status text in
+JetBrains Mono at 13px / 1rem line height. Current mapping: `Completed` uses
+the accent dot (`bg-accent`), `In progress` uses `bg-sky-400`, `Actively in
+development` uses a green dot (`bg-green-500`), and `Local demo available`
+uses the muted gray dot (`bg-muted`).
 
 **Dependencies / Related files:** Imports the `Project` type from
 `types/index.ts` — **`dotColor` is a `Record<Project["status"], string>`,
@@ -639,7 +638,11 @@ number + thin rule, the heading text, and an optional description line.
 **Responsibilities:** Renders `index` (optional — Contact's heading omits
 it, since the page spec didn't call for a number on Contact), `title`
 (required), `description` (optional), and `align` (`"left" | "center"` —
-only Contact uses `"center"`).
+only Contact uses `"center"`). The index is JetBrains Mono at 14px (1.25rem
+line height), and section headings use responsive Space Grotesk at 32–40px
+(`clamp(32px, 0.762vw + 29.03px, 40px)`) with 2.25rem/2.5rem line height.
+Projects, Skills, and Capabilities pass only `index` and `title` (no subtitle);
+Contact passes `title`, its description, and `align="center"`.
 
 **Dependencies / Related files:** Used by `Projects.tsx` (`index="01"`),
 `Skills.tsx` (`index="02"`), `Capabilities.tsx` (`index="03"`),
@@ -661,21 +664,16 @@ if sections are reordered without updating the props.
 
 ### `components/ui/IconLink.tsx`
 
-**Purpose:** A social/contact link with a lucide icon and a label, with a
-special "disabled" rendering for links that do not exist yet (LinkedIn).
+**Purpose:** A social/contact link with a lucide icon and a label.
 
 **Responsibilities:** Looks up an icon component by string name from
-`lucide-react`. If `disabled` is true, renders a non-clickable, non-focusable
-`<span>` with `text-subtle`, a minimum 44px height, wrapping enabled, and
-visible text `{label} (currently unavailable)` with a real space before the
-note (no conflicting `aria-label`). Otherwise renders a real link with a
-44px minimum height and adds `target="_blank" rel="noopener noreferrer"` only
-when the `href` starts with `"http"`.
+`lucide-react`, then renders a real link with a 44px minimum height, icon
+(`aria-hidden`), and visible label. Adds `target="_blank"
+rel="noopener noreferrer"` only when the `href` starts with `"http"`. There is
+no disabled/placeholder rendering anymore.
 
-**Dependencies / Related files:** Used by `Hero.tsx` (GitHub/Telegram/Email
-row), `Footer.tsx` (Email/GitHub/disabled LinkedIn), and `Contact.tsx`
-(disabled LinkedIn). Linked-in profile activation requires updates in both
-Contact data and Footer as noted above.
+**Dependencies / Related files:** Used by `Footer.tsx` (Email and GitHub).
+Hero no longer renders an icon row, and Contact uses `Button` for its links.
 
 **Safe to modify:** Visual styling. The `icon` prop follows the same
 lucide-react naming rule as `data/capabilities.ts`.
@@ -768,7 +766,8 @@ scrolls past 8px (`scrolled` state). Renders the "MG" wordmark (from
 button, and a hamburger menu that toggles a mobile dropdown below 768px
 (Tailwind's `md:` breakpoint). The menu toggle is a `type="button"` control
 with `aria-expanded` and `aria-controls="mobile-menu"`, sized 44px; mobile nav
-links and menu CTA are also at least 44px tall.
+links and menu CTA are also at least 44px tall. The wordmark uses `-mx-2 px-2`
+so its hit area reaches 44px wide without shifting the layout.
 
 **Important components:** `Header` — the only exported component. Internal
 state: `scrolled` (blur/border toggle), `menuOpen` (mobile menu toggle).
@@ -794,13 +793,13 @@ use `useState`).
 
 ### `components/sections/Hero.tsx`
 
-**Purpose:** Top of page: name, title, tagline, location, CTAs, social icons, photo.
+**Purpose:** Top of page: name, title (Product Engineer), description, location, CTAs, and photo.
 
-**Responsibilities:** Two column layout (stacks on mobile). Left: name, title in accent colour, tagline, location, the View Projects and Get in Touch buttons, and the GitHub/Telegram/Email icon row. Right: an "Available for work" pill with a static accent dot (no ping animation), then the photo (`/images/moeid.png`) in a rounded-feature frame with a soft accent glow behind it, border, card shadow, and progressive squircle smoothing. The photo is shown in full colour. The pill sits above the portrait on desktop.
+**Responsibilities:** Two column layout (stacks on mobile). Left: name in Space Grotesk at 52–76px, title in accent colour at 24–28px, description at 18–19px, location in 13px mono uppercase (appends `.` to `site.location`, rendering `Gorgan, Iran.`), and only the View Projects and Get in Touch buttons. There is no availability pill and no Hero social/contact icon row. Right: the photo (`/images/moeid.png`) in a rounded-feature frame with a soft accent glow behind it, border, card shadow, and progressive squircle smoothing. The photo is shown in full colour.
 
-**Dependencies:** `site` and `socialLinks` from `data/site.ts`; `Button`, `IconLink`, `Reveal`; Next `<Image>`.
+**Dependencies:** `site` from `data/site.ts`; `Button`, `Reveal`; Next `<Image>`.
 
-**Safe to modify:** Name, title, tagline and location live in `data/site.ts`. The pill text and the frame size are hard coded here.
+**Safe to modify:** Name, title, description (tagline), and location live in `data/site.ts`. The responsive font-size clamps and the frame size are hard coded here; the appended location period is hard coded in `Hero.tsx`.
 
 **Be careful with:** A renamed or missing `moeid.png` fails silently (404 in the browser, no build error).
 
@@ -821,7 +820,7 @@ Brand icons come from `simple-icons` (a small internal `Brand` component draws
 the icon's SVG `path` with `fill="currentColor"`); four generic icons (`Terminal`,
 `Laptop`, `Braces`, `Bot`) come from `lucide-react`. The brands used are Python,
 C++, GitHub, Ollama, SQLite, Git, pytest, Telegram, Docker, PostgreSQL,
-SQLAlchemy, OpenID, STMicroelectronics, and LM Studio.
+SQLAlchemy, Django, STMicroelectronics, and LM Studio.
 
 **Dependencies / Related files:** Rendered from `app/page.tsx`, inside the
 `relative` wrapper div that surrounds `<main>`. Needs the `float` keyframes and
@@ -837,8 +836,8 @@ animation.
 **Be careful with:** Each `si*` import must be a real export of the installed
 `simple-icons` version. All fourteen currently used exports were checked against
 `simple-icons@16.34.0` and exist. A name that does not exist is a build error,
-not a silent failure. Some icons (OpenID, STMicroelectronics) are not named in
-the Skills section; they are decoration only.
+not a silent failure. Some icons (for example STMicroelectronics) are not named
+in the Skills section; they are decoration only.
 
 ---
 
@@ -853,7 +852,9 @@ with: an inset 16:9 media plate (inside an `px-2 pt-2` wrapper, using
 `rounded-media shape-smooth`), then in the padded content area a status row
 (`StatusBadge`) above the title, description, tech `Tag` pills, and a divider
 with a 44px-tall "View on GitHub" link plus trailing `ArrowUpRight` nudge.
-Each card fades in with a staggered delay (`delay={i * 80}`).
+Each card fades in with a staggered delay (`delay={i * 80}`). `SectionHeading`
+receives only `index="01"` and `title="Selected Projects"` (no subtitle);
+project-card descriptions remain and use 16px (17px at `sm:`).
 
 **Dependencies / Related files:** Reads `projects` from
 `data/projects.ts`. Uses `SectionHeading`, `Card`, `Tag`, `StatusBadge`,
@@ -890,9 +891,10 @@ above.
 underneath.
 
 **Responsibilities:** Maps over `skillCategories` from `data/skills.ts`,
-rendering each category's name (+ optional `note`, e.g. "Still
-developing") followed by a wrapped row of `Tag` chips for that category's
-skills.
+rendering each category's name (+ optional 13px mono `note` when set; none is
+currently set in the data) followed by a wrapped row of `Tag` chips for that
+category's skills. `SectionHeading` receives only `index="02"` and
+`title="Skills"` (no subtitle).
 
 **Dependencies / Related files:** Reads `skillCategories` from
 `data/skills.ts`. Uses `SectionHeading`, `Tag`, `Reveal`.
@@ -907,20 +909,18 @@ the basic `SkillCategory` shape.
 
 ### `components/sections/Capabilities.tsx`
 
-**Purpose:** The "What I Can Build" 5-card grid, plus the closing embedded-
-work line.
+**Purpose:** The "What I Can Build" 5-card grid.
 
 **Responsibilities:** Maps over `capabilities` from
 `data/capabilities.ts`, rendering each as a **static** `Card` (no
 `interactive` prop) with explicit `p-6` padding, a lucide icon
 (looked up dynamically by name string, same pattern as `IconLink.tsx`),
-title, and description. Renders `embeddedNote` below the grid as a plain
-quiet paragraph (intentionally not its own card, per the finalized design
-decision that embedded work is a low-priority mention, not a headline
-capability).
+title, and description. There is no closing embedded/hardware note.
+`SectionHeading` receives only `index="03"` and `title="What I Can Build"` (no
+subtitle); card descriptions inherit the 17px/18px responsive body size.
 
-**Dependencies / Related files:** Reads `capabilities` and `embeddedNote`
-from `data/capabilities.ts`. Uses `SectionHeading`, `Card`, `Reveal`.
+**Dependencies / Related files:** Reads `capabilities` from
+`data/capabilities.ts`. Uses `SectionHeading`, `Card`, `Reveal`.
 
 **Safe to modify:** Grid columns, spacing, icon size — all safe. Content
 changes belong in `data/capabilities.ts`.
@@ -946,46 +946,46 @@ no build error.
 **Purpose:** The centered Contact section, rendered as a bordered closing
 panel. It is a **Server Component** (no `"use client"`).
 
-**Responsibilities:** Splits `contactLinks` into three groups by `variant` and
-renders them inside a `max-w-2xl` panel (`rounded-card shape-smooth`, border,
-`bg-surface`, `shadow-card`). Primary links (Email, Telegram) are filled
-`primary` Buttons; secondary links (WhatsApp, GitHub) are outlined `secondary`
-Buttons, separated by a thin divider. On mobile each button spans the panel
-width; from `sm:` they wrap centered. Disabled links (LinkedIn) render as a
-neutral, non-interactive `IconLink` `<span>` with "(currently unavailable)".
-The panel, buttons, and links keep 44px touch targets.
+**Responsibilities:** Splits `contactLinks` into two groups by `variant` and
+renders them inside a compact `max-w-lg` panel (`rounded-card shape-smooth`,
+border, `bg-surface`, `p-5 sm:p-6`, `shadow-card`) titled with the description
+"Have a project or opportunity in mind? Let's talk." Primary links (Email) are
+full-width filled `primary` Buttons; secondary links (Telegram, WhatsApp) are
+outlined `secondary` Buttons in a `flex-wrap` row with `grow basis-32`, so
+they sit side by side at 390px+ and stack at 320px. There is no divider, no
+GitHub link, and no disabled/LinkedIn placeholder. The panel and buttons keep
+44px touch targets.
 
 **Dependencies / Related files:** `contactLinks` from `data/contact.ts`;
-`SectionHeading` (no `index` prop, Contact has no number); `Button`;
-`IconLink`; `Reveal`.
+`SectionHeading` (no `index` prop, Contact has no number; centered);
+`Button`; `Reveal`.
 
-**Safe to modify:** Layout/spacing and the disabled note styling. Keep
-unavailable links non-focusable and rendered as a `<span>` rather than a
-button or anchor.
+**Safe to modify:** Layout/spacing and the compact panel width. Keep the
+primary/secondary hierarchy and 44px touch targets.
 
 **What can break:** A typo'd `variant` in the data file makes that link vanish.
-A missing `disabled` prop on a placeholder link would turn it into a real
-anchor with `href="#"`.
 
 ---
 
 ### `components/sections/Footer.tsx`
 
-**Purpose:** The slim footer row: name, copyright, and three icon links.
+**Purpose:** The slim footer row: name, copyright, and two icon links.
 
 **Responsibilities:** Computes the current year with `new Date
 ().getFullYear()` (so the copyright year updates automatically every year
-with no manual edits needed). Renders the name and copyright stacked on the
-left and the Email/GitHub/disabled-LinkedIn `IconLink`s on the right. Reserves
-right padding at `sm+` (`sm:pr-20`) and bottom padding on mobile (`pb-24`) so
-the floating BackToTop button does not cover footer content.
+with no manual edits needed). Renders the name and 13px mono copyright stacked
+on the left and the Email/GitHub `IconLink`s on the right. LinkedIn is not
+shown. Reserves right padding at `sm+` (`sm:pr-20`) and bottom padding on
+mobile (`pb-24`) so the floating BackToTop button does not cover footer
+content.
 
 **Dependencies / Related files:** Reads `site.name` and `socialLinks` from
 `data/site.ts`. Uses `IconLink`. **Sets `id="site-footer"` on the
 `<footer>` element — this is a load-bearing ID that `BackToTop.tsx`
 depends on to know when to appear.**
 
-**Safe to modify:** Adding/removing icon links, text styling. The LinkedIn entry is hard-coded here (`href="#"`, `disabled`) and does not read from `data/contact.ts`, so activating LinkedIn means editing this file as well.
+**Safe to modify:** Adding/removing icon links or text styling. Footer links
+are defined directly in this file and do not read from `data/contact.ts`.
 
 **Be careful with:** **Do not rename or remove `id="site-footer"`
 without also updating `BackToTop.tsx`** — that ID is the only thing
@@ -1282,12 +1282,12 @@ app/globals.css   ([data-reveal] / [data-reveal="visible"] CSS rules
 | Skill categories or individual skills                         | `data/skills.ts`                                        | `skillCategories` |
 | "What I Can Build" card text                                  | `data/capabilities.ts`                                  | `capabilities` |
 | "What I Can Build" card icons                                 | `data/capabilities.ts`                                  | `icon` field (must be a valid `lucide-react` export name) |
-| The embedded/hardware closing line                             | `data/capabilities.ts`                                  | `embeddedNote` |
 | Contact section buttons/links, or which are primary/secondary | `data/contact.ts`                                        | `contactLinks` |
-| Activating LinkedIn once you have a profile | `data/contact.ts` **and** `components/sections/Footer.tsx` | contact: change `variant` + `href`; footer: remove `disabled`, set real `href` |
+| Contact panel layout/hierarchy (primary + secondary row)       | `components/sections/Contact.tsx`                        | compact `max-w-lg` panel; `grow basis-32` secondary row |
+| Site-wide body size / responsive typography baseline          | `app/globals.css` (`body`) + component classes          | 17px base, 18px at 1024px+; hero/heading clamps in `Hero.tsx`/`SectionHeading.tsx` |
 | About section bio paragraphs                                    | `components/sections/About.tsx`                        | the two `<p>` tags (hardcoded here, not in `data/`) |
 | About section illustration                                      | `components/sections/About.tsx` + replace `public/images/about-graphic.png` | `<Image src="/images/about-graphic.png">` |
-| Footer content/links                                             | `components/sections/Footer.tsx` (structure) + `data/site.ts` (values) | — |
+| Footer content/links (Email + GitHub only)                       | `components/sections/Footer.tsx` (structure) + `data/site.ts` (values) | — |
 | Hero photo                                                        | replace `public/images/moeid.png`, and/or `Hero.tsx`'s `src` | — |
 | Hero portrait frame/radius/shadow                                 | `components/sections/Hero.tsx`                        | `rounded-feature`, `shadow-card`, `shape-smooth` |
 | Site-wide colors (background, accent colour, text, borders)          | `app/globals.css`                                       | the `--color-*` variables (and matching names in `tailwind.config.ts`) |
@@ -1355,12 +1355,12 @@ created locally) the `.next/` and `node_modules/` folders — see the
 
 ## Known Drift and Open Items (as of 2026-12-25)
 
-1. **Docs consolidated:** all planning and decision notes now live in `docs/PROJECT_CONTEXT.md`. This file is the code map only.
-2. **Warm Precision contact layout:** Contact is a bordered closing panel with primary (Email/Telegram) and secondary (WhatsApp/GitHub) button hierarchy; unavailable LinkedIn is a neutral non-interactive span in Contact and Footer. Footer LinkedIn remains hard-coded.
+1. **Docs consolidated:** all planning and decision notes now live in `docs/project_context.md`. This file is the code map only.
+2. **Warm Precision typography and contact layout:** Option A typography uses Space Grotesk headings, Inter body/UI, JetBrains Mono technical metadata, with hero name 52–76px, hero title 24–28px, hero description 18–19px, section headings 32–40px, project descriptions 16–17px, body 17–18px, buttons 16px, metadata 13–14px. Contact is a compact `max-w-lg` bordered panel with Email as the full-width primary button and Telegram/WhatsApp as secondary buttons in a responsive row; GitHub is not in Contact and LinkedIn is not shown anywhere. Footer links are Email and GitHub.
 3. **Page title separator:** the title template uses two plain spaces (no em dash by design). Optional: add a pipe, colon or hyphen in `title`, `openGraph.title`, `twitter.title` in `app/layout.tsx`.
 4. **Skills:** six categories on the site. "Digital Logic / FPGA (Quartus II, basic)" is intentionally not shown unless added later.
-5. **`data/site.ts`:** the `// TODO: replace placeholder...` comment above `socialLinks` is stale and can be deleted. The WhatsApp number is public on purpose (via `wa.me`).
-6. **Hero pill** reads "Available for work" (hard coded in `Hero.tsx`) with a static accent dot (no ping animation).
+5. **`data/site.ts`:** the WhatsApp number is public on purpose (via `wa.me`). The formerly stale `TODO` comment has been removed.
+6. **Hero:** no availability pill and no Hero social/contact row; only View Projects and Get in Touch buttons remain. Selected Projects, Skills, and What I Can Build have no subtitle; there is no closing embedded/STM32 line under What I Can Build.
 7. **Unused code and config:** `dot-grid` and `fade-up` in `tailwind.config.ts`, `moeid-placeholder.svg`, `site.university`, and the SVG favicon path comments.
 8. **OG image:** `public/images/og-image.png` is still a placeholder.
 9. **Dependencies:** current baseline is `next` 16.5.3, React 19.3.1, Tailwind 3.4.19. Keep `eslint-config-next` on the same major as `next` and re-run `npm run lint` and `npm run build` after upgrades.

@@ -29,7 +29,7 @@ export function Header() {
       <nav className="mx-auto flex max-w-content items-center justify-between px-6 py-2 md:py-3">
         <a
           href="#top"
-          className="inline-flex min-h-11 items-center font-display text-lg font-semibold tracking-tight text-foreground md:min-h-0 md:py-2"
+          className="-mx-2 inline-flex min-h-11 items-center px-2 font-display text-lg font-semibold tracking-tight text-foreground md:min-h-0 md:py-2"
         >
           {site.initials}
         </a>

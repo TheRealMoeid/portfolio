@@ -60,6 +60,13 @@ html {
 body {
   background-color: var(--color-background);
   color: var(--color-foreground);
+  font-size: 17px;
+}
+
+@media (min-width: 1024px) {
+  body {
+    font-size: 18px;
+  }
 }
 
 ::selection {
