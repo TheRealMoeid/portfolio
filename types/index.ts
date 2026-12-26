@@ -27,7 +27,7 @@ export interface ContactLink {
   label: string;
   href: string;
   icon: string;
-  variant: "primary" | "secondary" | "disabled";
+  variant: "primary" | "secondary";
 }
 
 export interface NavItem {

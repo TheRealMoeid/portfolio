@@ -65,7 +65,7 @@ export function FloatingIcons() {
       {items.map((item) => (
         <div key={item.name} className={`absolute ${item.position}`}>
           <div
-            className="flex h-14 w-14 animate-float items-center justify-center rounded-xl border border-border bg-surface/40 text-accent/70 motion-reduce:animate-none"
+            className="flex h-14 w-14 animate-float items-center justify-center rounded-control shape-smooth border border-border bg-surface/40 text-accent/70 motion-reduce:animate-none"
             style={{ animationDelay: item.delay }}
           >
             {item.node}

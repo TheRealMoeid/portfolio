@@ -1,76 +1,54 @@
 import Image from "next/image";
-import { site, socialLinks } from "@/data/site";
+import { site } from "@/data/site";
 import { Button } from "@/components/ui/Button";
-import { IconLink } from "@/components/ui/IconLink";
 import { Reveal } from "@/components/ui/Reveal";
 
 export function Hero() {
   return (
     <section
       id="top"
-      className="mx-auto flex max-w-content flex-col items-center gap-16 px-6 pb-24 pt-32 md:flex-row md:items-start md:pt-40 lg:gap-20"
+      className="mx-auto grid max-w-content grid-cols-1 justify-items-center gap-16 px-6 pb-24 pt-32 md:grid-cols-2 md:items-start md:justify-items-stretch md:gap-8 md:pt-40"
     >
-      <Reveal className="flex-1">
+      <Reveal>
         <div className="space-y-6">
           <div>
-            <h1 className="font-display text-5xl font-bold tracking-tight text-foreground sm:text-6xl lg:text-7xl">
+            <h1 className="text-balance font-display text-[clamp(52px,2.286vw_+_43.086px,76px)] font-bold leading-none tracking-tight text-foreground">
               {site.name}
             </h1>
-            <p className="mt-4 text-xl font-medium text-accent">
+            <p className="mt-4 text-balance text-[clamp(24px,0.381vw_+_22.514px,28px)] font-medium leading-[1.75rem] text-accent">
               {site.title}
             </p>
           </div>
 
-          <p className="max-w-lg text-lg leading-relaxed text-muted">
+          <p className="max-w-lg text-pretty text-[18px] leading-relaxed text-muted md:text-[19px]">
             {site.tagline}
           </p>
 
-          <p className="font-mono text-xs uppercase tracking-widest text-muted/60">
-            {site.location}
+          <p className="font-mono text-[13px] uppercase leading-[1rem] tracking-widest text-subtle">
+            {site.location}.
           </p>
 
-          <div className="flex flex-wrap gap-4 pt-2">
-            <Button href="#projects" variant="primary">
+          <div className="flex flex-wrap items-center gap-4 pt-2">
+            <Button href="#projects" variant="primary" size="md">
               View Projects
             </Button>
-            <Button href="#contact" variant="outline">
+            <Button href="#contact" variant="secondary" size="md">
               Get in Touch
             </Button>
-          </div>
-
-          <div className="flex gap-8 pt-6">
-            <IconLink href={socialLinks.github} icon="Github" label="GitHub" />
-            <IconLink
-              href={socialLinks.telegram}
-              icon="Send"
-              label="Telegram"
-            />
-            <IconLink href={socialLinks.email} icon="Mail" label="Email" />
           </div>
         </div>
       </Reveal>
 
-      <Reveal
-        className="flex shrink-0 flex-col items-center gap-6 md:relative md:flex-1"
-        delay={120}
-      >
-        <div className="inline-flex items-center gap-3 whitespace-nowrap rounded-full border border-border bg-surface/50 px-4 py-2 font-mono text-xs font-medium text-foreground md:absolute md:bottom-full md:left-1/2 md:mb-2 md:-translate-x-1/2">
-          <span className="relative flex h-3 w-3">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75 motion-reduce:animate-none" />
-            <span className="relative inline-flex h-3 w-3 rounded-full bg-accent" />
-          </span>
-          Available for work
-        </div>
-
-        <div className="relative h-56 w-56 sm:h-72 sm:w-72 md:h-96 md:w-96">
+      <Reveal delay={120}>
+        <div className="relative mx-auto h-56 w-56 sm:h-72 sm:w-72 md:mr-0 md:ml-auto md:aspect-square md:h-auto md:w-full md:max-w-[24rem]">
           <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-accent/20 to-transparent blur-3xl" />
-          <div className="relative h-full w-full overflow-hidden rounded-2xl border border-border bg-surface">
+          <div className="relative h-full w-full overflow-hidden rounded-feature shape-smooth border border-border bg-surface shadow-card">
             <div className="absolute inset-0 bg-gradient-to-br from-accent/10 to-transparent" />
             <Image
               src="/images/moeid.png"
               alt={`Portrait of ${site.name}`}
               fill
-              sizes="512px"
+              sizes="(min-width: 901px) 408px, (min-width: 768px) calc((100vw - 85px) / 2), (min-width: 640px) 306px, 238px"
               className="object-cover"
               priority
             />

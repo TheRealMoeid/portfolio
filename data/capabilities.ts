@@ -32,6 +32,3 @@ export const capabilities: Capability[] = [
     icon: "Cog",
   },
 ];
-
-export const embeddedNote =
-  "Also comfortable working closer to hardware, including embedded C and STM32-based systems, for projects that need it.";

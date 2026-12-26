@@ -5,34 +5,11 @@ interface IconLinkProps {
   href: string;
   icon: string;
   label: string;
-  disabled?: boolean;
   className?: string;
 }
 
-export function IconLink({
-  href,
-  icon,
-  label,
-  disabled = false,
-  className,
-}: IconLinkProps) {
+export function IconLink({ href, icon, label, className }: IconLinkProps) {
   const Icon = (Icons as unknown as Record<string, Icons.LucideIcon>)[icon];
-
-  if (disabled) {
-    return (
-      <span
-        className={cn(
-          "inline-flex items-center gap-2 text-sm text-muted/60",
-          className
-        )}
-        aria-label={`${label} (coming soon)`}
-      >
-        {Icon && <Icon size={18} aria-hidden="true" />}
-        {label}
-        <span className="font-mono text-xs">(currently unavailable)</span>
-      </span>
-    );
-  }
 
   return (
     <a
@@ -41,7 +18,7 @@ export function IconLink({
       rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
       aria-label={label}
       className={cn(
-        "inline-flex items-center gap-2 text-sm text-muted transition-colors duration-200 hover:text-accent",
+        "inline-flex min-h-11 items-center gap-2 text-sm text-muted transition-colors duration-base ease-standard hover:text-accent",
         className
       )}
     >

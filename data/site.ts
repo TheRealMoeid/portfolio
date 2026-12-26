@@ -3,15 +3,15 @@ import { NavItem } from "@/types";
 export const site = {
   name: "Moeid Ghiady",
   initials: "MG",
-  title: "Software Developer & Computer Engineering Student",
+  title: "Product Engineer",
   tagline:
-    "I build practical software, automation tools, Telegram applications, and AI-powered solutions.",
-  location: "Based in Iran, Tabriz",
+    "I build software around real problems, from intelligent assistants and automated workflows to the backend systems that bring them together.",
+  location: "Gorgan, Iran",
   age: "23",
   university: "Computer Engineering student",
   url: "https://portfolio-chi-green-13ro5dp3d1.vercel.app",
   description:
-    "Portfolio of Moeid Ghiady, a Computer Engineering student building practical software: Telegram bots, Django web apps, backend systems, and AI-powered applications.",
+    "Portfolio of Moeid Ghiady, a Product Engineer building software around real problems, from intelligent assistants and automated workflows to backend systems.",
 };
 
 export const navItems: NavItem[] = [

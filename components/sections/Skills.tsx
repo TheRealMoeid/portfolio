@@ -7,11 +7,7 @@ export function Skills() {
   return (
     <section id="skills" className="mx-auto max-w-content px-6 py-24">
       <Reveal>
-        <SectionHeading
-          index="02"
-          title="Skills"
-          description="Grouped by the areas I actually build in, not a list of buzzwords."
-        />
+        <SectionHeading index="02" title="Skills" />
       </Reveal>
 
       <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -23,7 +19,7 @@ export function Skills() {
                   {category.category}
                 </h3>
                 {category.note && (
-                  <span className="font-mono text-xs text-muted">
+                  <span className="font-mono text-[13px] leading-[1rem] text-muted">
                     {category.note}
                   </span>
                 )}
