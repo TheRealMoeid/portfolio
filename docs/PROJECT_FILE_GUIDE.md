@@ -90,7 +90,7 @@ portfolio/
 │       ├── about-graphic.png    # About section illustration
 │       ├── projects/            # One JPG per project card
 │       ├── moeid-placeholder.svg # Grey silhouette placeholder (unused)
-│       └── og-image.png         # Social share preview image (placeholder)
+│       └── og-image.png         # Social share preview (designed 1200x630 PNG)
 ├── tailwind.config.ts         # Design tokens (colors, radii, shadows, motion, fonts, max-width)
 ├── postcss.config.js          # Wires Tailwind into the CSS build
 ├── next.config.js             # Next.js build/runtime settings
@@ -117,7 +117,9 @@ title, description, Open Graph / Twitter preview tags).
   `Inter`, `JetBrains_Mono`) and exposes each as a CSS variable
   (`--font-display`, `--font-body`, `--font-mono`).
 - Builds the `metadata` object Next.js uses to populate `<title>`,
-  `<meta name="description">`, and Open Graph/Twitter share-card tags.
+  `<meta name="description">`, and Open Graph/Twitter share-card tags,
+  including explicit image descriptors (`socialImage`: `/images/og-image.png`,
+  1200×630, `image/png`, alt text) for both Open Graph and Twitter.
 - Builds the title string itself as `` `${site.name}  ${site.title}` `` (used
   for `title`, `openGraph.title`, and `twitter.title`). The separator is
   currently two plain spaces (see Known Drift item 3).
@@ -1205,11 +1207,14 @@ the tooling manage them.
   Hero.tsx`'s `<Image src="/images/moeid.png" ...>`. Replacing this file
   (keep the same filename, or update the `src` path in `Hero.tsx` if you
   rename it) is the only step needed to change the hero photo.
-- **`og-image.png`** — the social-share preview image, referenced in
-  `app/layout.tsx`'s `metadata.openGraph.images`. Currently a plain
-  placeholder (dark background, name, title, as flat text) — swap this
-  file for a properly designed 1200×630 image before sharing links
-  publicly. No code change needed if you keep the same filename.
+- **`og-image.png`** — the designed 1200×630 Warm Precision social-share
+  preview (opaque sRGB PNG): `#0f0f12` background with a restrained amber
+  corner glow, `PORTFOLIO` eyebrow, `Moeid Ghiady` in Space Grotesk,
+  `Product Engineer` in Inter with amber accent, and the approved supporting
+  line in muted Inter. Referenced by `app/layout.tsx`'s explicit
+  `openGraph.images` and `twitter.images` descriptors (1200×630, `image/png`,
+  alt text). Replacing this file keeps the same path; external platforms may
+  cache old previews until their crawlers refresh.
 
 ---
 
@@ -1308,7 +1313,7 @@ app/globals.css   ([data-reveal] / [data-reveal="visible"] CSS rules
 | Favicon                                                                  | replace `app/icon.svg`                                  | — |
 | Floating background icons (add/remove/move)                              | `components/sections/FloatingIcons.tsx`                 | the `items` array |
 | Vercel Analytics on/off                                                  | `app/layout.tsx` (+ `package.json` dependency)          | `<Analytics />` |
-| Social share preview image                                              | replace `public/images/og-image.png`                    | — |
+| Social share preview image                                              | replace `public/images/og-image.png` (1200×630 PNG); metadata descriptors in `app/layout.tsx` | — |
 | Canonical site URL (for metadata)                                       | `data/site.ts`                                             | `site.url` |
 | npm scripts (dev/build/start/lint)                                       | `package.json`                                             | `scripts` |
 | Adding a new dependency                                                   | `npm install <package>` (updates `package.json` + lockfile automatically) | — |
@@ -1365,6 +1370,6 @@ created locally) the `.next/` and `node_modules/` folders — see the
 5. **`data/site.ts`:** the WhatsApp number is public on purpose (via `wa.me`). The formerly stale `TODO` comment has been removed.
 6. **Hero:** no availability pill and no Hero social/contact row; only View Projects and Get in Touch buttons remain. Selected Projects, Skills, and What I Can Build have no subtitle; there is no closing embedded/STM32 line under What I Can Build.
 7. **Unused code and config:** `dot-grid` and `fade-up` in `tailwind.config.ts`, `moeid-placeholder.svg`, `site.university`, and the SVG favicon path comments.
-8. **OG image:** `public/images/og-image.png` is still a placeholder.
+8. **Social preview:** `public/images/og-image.png` is the final designed 1200×630 Warm Precision PNG (the initial placeholder was replaced), referenced by explicit Open Graph/Twitter image descriptors in `app/layout.tsx`. External platform caches may retain older previews until refreshed.
 9. **Dependencies:** current baseline is `next` 16.5.3, React 19.3.1, Tailwind 3.4.19. Keep `eslint-config-next` on the same major as `next` and re-run `npm run lint` and `npm run build` after upgrades.
 10. **Site URL:** `site.url` points at the Vercel address. Update it if a custom domain is added.

@@ -54,7 +54,8 @@ Dark editorial theme (Warm Precision): near-black background, off-white text, am
 ## 8. Status and open items
 
 - v1 built and live on Vercel.
-- Open: OG image (`og-image.png`, 1200x630) is missing or a placeholder and is referenced by `app/layout.tsx`, optional title separator, custom domain, pharmacy card image may want a dark style illustration.
+- Social preview: designed 1200x630 Warm Precision PNG at `public/images/og-image.png`, with explicit Open Graph/Twitter image metadata (URL, dimensions, `image/png` type, alt) in `app/layout.tsx`. External platforms may cache old previews until their crawlers refresh.
+- Open: optional title separator, custom domain, pharmacy card image may want a dark style illustration.
 - Dependency baseline: Next.js 16.5.3, React 19.3.1, Tailwind CSS 3.4.19. Keep `eslint-config-next` on the same major as `next` and re-run `npm run lint` and `npm run build` after upgrades.
 
 ## 9. Working rules for any AI helper
